@@ -18,7 +18,46 @@ type VillageRow = {
   subscriptionExpiry: string | null;
   isActive: boolean;
   createdAt: string;
+  lastActiveAt: string | null;
 };
+
+type SortKey =
+  | "name"
+  | "code"
+  | "region"
+  | "subscriptionPlan"
+  | "subscriptionStatus"
+  | "lastActiveAt";
+
+const DAY_MS = 86_400_000;
+
+/** Aktif ≤ 7 hari, kurang aktif ≤ 30 hari, selebihnya (atau belum pernah) tidak aktif. */
+function activityOf(iso: string | null): {
+  label: string;
+  relative: string;
+  tone: string;
+} {
+  if (!iso) {
+    return { label: "Tidak aktif", relative: "Belum pernah", tone: "bg-red-100 text-red-700" };
+  }
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) {
+    return { label: "Tidak aktif", relative: "-", tone: "bg-red-100 text-red-700" };
+  }
+  const days = Math.max(0, Math.floor((Date.now() - t) / DAY_MS));
+  const relative =
+    days === 0 ? "Hari ini" : days === 1 ? "Kemarin" : `${days} hari lalu`;
+  if (days <= 7) return { label: "Aktif", relative, tone: "bg-green-100 text-green-700" };
+  if (days <= 30) return { label: "Kurang aktif", relative, tone: "bg-amber-100 text-amber-700" };
+  return { label: "Tidak aktif", relative, tone: "bg-red-100 text-red-700" };
+}
+
+function formatDateTime(iso: string | null): string {
+  if (!iso) return "-";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "-";
+  return d.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+}
 
 function isSubscriptionActive(
   v: Pick<VillageRow, "subscriptionStatus" | "subscriptionExpiry">,
@@ -31,11 +70,56 @@ function isSubscriptionActive(
   return d.getTime() > Date.now();
 }
 
+function SortTh({
+  k,
+  label,
+  sort,
+  dir,
+  onSort,
+}: {
+  k: SortKey;
+  label: string;
+  sort: SortKey | null;
+  dir: "asc" | "desc";
+  onSort: (k: SortKey) => void;
+}) {
+  const active = sort === k;
+  return (
+    <th
+      className="py-2 pr-4 font-medium"
+      aria-sort={active ? (dir === "asc" ? "ascending" : "descending") : "none"}
+    >
+      <button
+        type="button"
+        onClick={() => onSort(k)}
+        className="inline-flex items-center gap-1 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {label}
+        <span aria-hidden className={active ? "" : "opacity-30"}>
+          {active ? (dir === "asc" ? "↑" : "↓") : "↕"}
+        </span>
+      </button>
+    </th>
+  );
+}
+
 export default function AdminDesaPage() {
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [rows, setRows] = useState<VillageRow[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [sort, setSort] = useState<SortKey | null>(null);
+  const [dir, setDir] = useState<"asc" | "desc">("desc");
+
+  const toggleSort = (key: SortKey) => {
+    if (sort === key) {
+      setDir((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setSort(key);
+      // Waktu aktif: yang terbaru dulu; kolom teks: A–Z dulu.
+      setDir(key === "lastActiveAt" ? "desc" : "asc");
+    }
+  };
 
   const q = useMemo(() => query.trim(), [query]);
 
@@ -44,7 +128,12 @@ export default function AdminDesaPage() {
       try {
         setLoading(true);
         setError(null);
-        const url = `/api/admin/villages?query=${encodeURIComponent(q)}`;
+        const params = new URLSearchParams({ query: q });
+        if (sort) {
+          params.set("sort", sort);
+          params.set("dir", dir);
+        }
+        const url = `/api/admin/villages?${params.toString()}`;
         const res = await fetch(url, { cache: "no-store", signal });
         const data = (await res.json().catch(() => null)) as {
           villages?: VillageRow[];
@@ -60,7 +149,7 @@ export default function AdminDesaPage() {
       }
       if (!signal?.aborted) setLoading(false);
     },
-    [q],
+    [q, sort, dir],
   );
 
   useEffect(() => {
@@ -122,6 +211,37 @@ export default function AdminDesaPage() {
             <div className="text-sm text-muted-foreground">Tidak ada data.</div>
           ) : (
             <>
+              <div className="md:hidden flex gap-2 mb-3">
+                <select
+                  className="flex-1 h-10 rounded-md border border-border bg-background px-2 text-sm"
+                  aria-label="Urutkan desa"
+                  value={sort ?? ""}
+                  onChange={(e) => {
+                    const v = e.target.value as SortKey | "";
+                    if (v) {
+                      setSort(v);
+                      setDir(v === "lastActiveAt" ? "desc" : "asc");
+                    } else setSort(null);
+                  }}
+                >
+                  <option value="">Urutan: terbaru didaftarkan</option>
+                  <option value="lastActiveAt">Urutan: waktu aktif</option>
+                  <option value="name">Urutan: nama</option>
+                  <option value="code">Urutan: kode</option>
+                  <option value="region">Urutan: wilayah</option>
+                  <option value="subscriptionPlan">Urutan: paket</option>
+                  <option value="subscriptionStatus">Urutan: langganan</option>
+                </select>
+                <Button
+                  variant="outline"
+                  className="h-10"
+                  onClick={() => setDir((d) => (d === "asc" ? "desc" : "asc"))}
+                  disabled={!sort}
+                  aria-label="Balik arah urutan"
+                >
+                  {dir === "asc" ? "↑" : "↓"}
+                </Button>
+              </div>
               <div className="space-y-3 md:hidden">
                 {rows.map((v) => (
                   <div
@@ -146,6 +266,13 @@ export default function AdminDesaPage() {
                       Paket: {v.subscriptionPlan} · Langganan:{" "}
                       {v.subscriptionStatus}
                     </div>
+                    <div className="text-xs text-muted-foreground flex items-center gap-2">
+                      Waktu aktif:
+                      <span className={`rounded px-1.5 py-0.5 font-medium ${activityOf(v.lastActiveAt).tone}`}>
+                        {activityOf(v.lastActiveAt).label}
+                      </span>
+                      {activityOf(v.lastActiveAt).relative}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -154,12 +281,19 @@ export default function AdminDesaPage() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-left border-b border-border">
-                      <th className="py-2 pr-4 font-medium">Desa</th>
-                      <th className="py-2 pr-4 font-medium">Kode</th>
-                      <th className="py-2 pr-4 font-medium">Wilayah</th>
-                      <th className="py-2 pr-4 font-medium">Paket</th>
-                      <th className="py-2 pr-4 font-medium">Langganan</th>
+                      {(
+                        [
+                          ["name", "Desa"],
+                          ["code", "Kode"],
+                          ["region", "Wilayah"],
+                          ["subscriptionPlan", "Paket"],
+                          ["subscriptionStatus", "Langganan"],
+                        ] as [SortKey, string][]
+                      ).map(([key, label]) => (
+                        <SortTh key={key} k={key} label={label} sort={sort} dir={dir} onSort={toggleSort} />
+                      ))}
                       <th className="py-2 pr-4 font-medium">Akses</th>
+                      <SortTh k="lastActiveAt" label="Waktu aktif" sort={sort} dir={dir} onSort={toggleSort} />
                     </tr>
                   </thead>
                   <tbody>
@@ -180,6 +314,12 @@ export default function AdminDesaPage() {
                         <td className="py-2 pr-4">{v.subscriptionStatus}</td>
                         <td className="py-2 pr-4">
                           {v.isActive && isSubscriptionActive(v) ? "ya" : "tidak"}
+                        </td>
+                        <td className="py-2 pr-4 whitespace-nowrap" title={formatDateTime(v.lastActiveAt)}>
+                          <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${activityOf(v.lastActiveAt).tone}`}>
+                            {activityOf(v.lastActiveAt).label}
+                          </span>{" "}
+                          <span className="text-muted-foreground">{activityOf(v.lastActiveAt).relative}</span>
                         </td>
                       </tr>
                     ))}

@@ -16,6 +16,51 @@ function readLimit(req: NextRequest): number {
   return Math.max(1, Math.min(100, Math.floor(n)));
 }
 
+const SORT_FIELDS = new Set([
+  "name",
+  "code",
+  "region",
+  "subscriptionPlan",
+  "subscriptionStatus",
+  "createdAt",
+  "lastActiveAt",
+]);
+
+/**
+ * Waktu aktif desa = yang terbaru dari: login terakhir staf desa, login terakhir warga (aplikasi mobile),
+ * dan terakhir perangkat warga terlihat. Desa tanpa jejak sama sekali tidak ada di peta (null).
+ */
+async function loadLastActive(villageIds?: number[]): Promise<Map<number, Date>> {
+  const scope = villageIds ? { villageId: { in: villageIds } } : {};
+  const [staff, citizens, devices] = await Promise.all([
+    prisma.user.groupBy({
+      by: ["villageId"],
+      where: { ...scope, lastLogin: { not: null } },
+      _max: { lastLogin: true },
+    }),
+    prisma.citizenAccount.groupBy({
+      by: ["villageId"],
+      where: { ...scope, lastLoginAt: { not: null } },
+      _max: { lastLoginAt: true },
+    }),
+    prisma.deviceToken.groupBy({
+      by: ["villageId"],
+      where: scope,
+      _max: { lastSeenAt: true },
+    }),
+  ]);
+  const map = new Map<number, Date>();
+  const put = (id: number, d: Date | null | undefined) => {
+    if (!d) return;
+    const cur = map.get(id);
+    if (!cur || d > cur) map.set(id, d);
+  };
+  for (const r of staff) put(r.villageId, r._max.lastLogin);
+  for (const r of citizens) put(r.villageId, r._max.lastLoginAt);
+  for (const r of devices) put(r.villageId, r._max.lastSeenAt);
+  return map;
+}
+
 export async function GET(req: NextRequest) {
   const auth = await requirePlatformSession(req);
   if (!auth.ok) return auth.response;
@@ -36,24 +81,60 @@ export async function GET(req: NextRequest) {
           ],
         };
 
-  const villages = await prisma.village.findMany({
+  const sortRaw = req.nextUrl.searchParams.get("sort") || "";
+  const sort = SORT_FIELDS.has(sortRaw) ? sortRaw : "createdAt";
+  const dir: "asc" | "desc" =
+    req.nextUrl.searchParams.get("dir") === "asc" ? "asc" : "desc";
+
+  const select = {
+    id: true,
+    code: true,
+    name: true,
+    district: true,
+    regency: true,
+    province: true,
+    subscriptionPlan: true,
+    subscriptionStatus: true,
+    subscriptionExpiry: true,
+    isActive: true,
+    createdAt: true,
+  } as const;
+
+  type Base = Awaited<ReturnType<typeof prisma.village.findMany<{ select: typeof select }>>>[number];
+  const withActivity = (rows: Base[], map: Map<number, Date>) =>
+    rows.map((v) => ({ ...v, lastActiveAt: map.get(v.id) ?? null }));
+
+  if (sort === "lastActiveAt") {
+    // Urut menurut aktivitas butuh nilai semua desa yang cocok: ambil agregatnya lebih dulu, urutkan di memori, lalu potong.
+    const [all, activity] = await Promise.all([
+      prisma.village.findMany({ where, select }),
+      loadLastActive(),
+    ]);
+    const rows = withActivity(all, activity);
+    rows.sort((a, b) => {
+      const ta = a.lastActiveAt?.getTime() ?? null;
+      const tb = b.lastActiveAt?.getTime() ?? null;
+      // Desa yang belum pernah aktif selalu di akhir, apa pun arah urutannya.
+      if (ta === null && tb === null) return a.id - b.id;
+      if (ta === null) return 1;
+      if (tb === null) return -1;
+      return dir === "asc" ? ta - tb : tb - ta;
+    });
+    return NextResponse.json({ villages: rows.slice(0, limit) }, { status: 200 });
+  }
+
+  const orderBy =
+    sort === "region"
+      ? [{ province: dir }, { regency: dir }, { district: dir }]
+      : [{ [sort]: dir }, { id: "desc" as const }];
+  const found = await prisma.village.findMany({
     where,
-    orderBy: { createdAt: "desc" },
+    orderBy,
     take: limit,
-    select: {
-      id: true,
-      code: true,
-      name: true,
-      district: true,
-      regency: true,
-      province: true,
-      subscriptionPlan: true,
-      subscriptionStatus: true,
-      subscriptionExpiry: true,
-      isActive: true,
-      createdAt: true,
-    },
+    select,
   });
+  const activity = await loadLastActive(found.map((v) => v.id));
+  const villages = withActivity(found, activity);
 
   return NextResponse.json({ villages }, { status: 200 });
 }
