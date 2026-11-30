@@ -7,7 +7,7 @@ import { isFullEmail, searchAccounts } from "@/lib/platform/accounts/search";
 import { NO_STORE, searchRateLimited } from "@/lib/platform/accounts/route-helpers";
 
 /**
- * GET /api/admin/accounts?q=&type=staff|citizen|all&villageId=&status=active|inactive|pending|locked&page= — pencarian akun lintas desa (tersamar, 25/halaman).
+ * GET /api/admin/accounts?q=&type=staff|citizen|all&villageId=&status=active|inactive|pending|locked&sort=name|village|createdAt|lastLogin|lastActiveAt&dir=asc|desc&page= — pencarian akun lintas desa (tersamar, 25/halaman).
  * Email asli hanya dicocokkan PERSIS (alamat lengkap); awalan hanya untuk nama/username/desa. Batas 60 pencarian/menit per admin.
  * Pencarian dengan alamat email lengkap dicatat (`account.search`: jenis & jumlah hasil, tanpa kueri).
  */

@@ -1,5 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import {
+  ACTIVITY_BANDS,
+  activityBand,
+  villageActivity,
+  type ActivityBand,
+  type VillageActivity,
+} from "@/lib/platform/activity";
 import { accrueClosingCommissionInTx } from "@/lib/partner/commission";
 import { requirePlatformSession } from "@/app/api/admin/_auth";
 import { suggestReferralAcquisitionSource } from "@/lib/partner/referral-acquisition-source";
@@ -9,12 +17,8 @@ import { readRisky } from "@/lib/platform/legacy-risky";
 /** Dilempar di dalam transaksi bila tautan mitra desa berubah oleh permintaan lain (balapan). */
 class LinkConflict extends Error {}
 
-function readLimit(req: NextRequest): number {
-  const raw = req.nextUrl.searchParams.get("limit");
-  const n = raw ? Number(raw) : 50;
-  if (!Number.isFinite(n)) return 50;
-  return Math.max(1, Math.min(100, Math.floor(n)));
-}
+const PAGE_SIZE = 25;
+const MAX_PAGE = 400;
 
 const SORT_FIELDS = new Set([
   "name",
@@ -23,68 +27,62 @@ const SORT_FIELDS = new Set([
   "subscriptionPlan",
   "subscriptionStatus",
   "createdAt",
+  "lastLoginAt",
   "lastActiveAt",
 ]);
+const ACTIVITY_SORTS = new Set(["lastLoginAt", "lastActiveAt"]);
 
-/**
- * Waktu aktif desa = yang terbaru dari: login terakhir staf desa, login terakhir warga (aplikasi mobile),
- * dan terakhir perangkat warga terlihat. Desa tanpa jejak sama sekali tidak ada di peta (null).
- */
-async function loadLastActive(villageIds?: number[]): Promise<Map<number, Date>> {
-  const scope = villageIds ? { villageId: { in: villageIds } } : {};
-  const [staff, citizens, devices] = await Promise.all([
-    prisma.user.groupBy({
-      by: ["villageId"],
-      where: { ...scope, lastLogin: { not: null } },
-      _max: { lastLogin: true },
-    }),
-    prisma.citizenAccount.groupBy({
-      by: ["villageId"],
-      where: { ...scope, lastLoginAt: { not: null } },
-      _max: { lastLoginAt: true },
-    }),
-    prisma.deviceToken.groupBy({
-      by: ["villageId"],
-      where: scope,
-      _max: { lastSeenAt: true },
-    }),
-  ]);
-  const map = new Map<number, Date>();
-  const put = (id: number, d: Date | null | undefined) => {
-    if (!d) return;
-    const cur = map.get(id);
-    if (!cur || d > cur) map.set(id, d);
-  };
-  for (const r of staff) put(r.villageId, r._max.lastLogin);
-  for (const r of citizens) put(r.villageId, r._max.lastLoginAt);
-  for (const r of devices) put(r.villageId, r._max.lastSeenAt);
-  return map;
+function readPage(req: NextRequest): number {
+  const n = Number(req.nextUrl.searchParams.get("page") || 1);
+  if (!Number.isFinite(n)) return 1;
+  return Math.max(1, Math.min(MAX_PAGE, Math.floor(n)));
 }
+
+/** `limit` (dipakai pemilih desa, mis. 12) mengganti ukuran halaman bawaan. */
+function readPageSize(req: NextRequest): number {
+  const raw = req.nextUrl.searchParams.get("limit");
+  if (!raw) return PAGE_SIZE;
+  const n = Number(raw);
+  return Number.isFinite(n) ? Math.max(1, Math.min(100, Math.floor(n))) : PAGE_SIZE;
+}
+
+const clean = (v: string | null, max = 50) => (v ?? "").trim().slice(0, max);
 
 export async function GET(req: NextRequest) {
   const auth = await requirePlatformSession(req);
   if (!auth.ok) return auth.response;
 
-  const query = (req.nextUrl.searchParams.get("query") || "").trim();
-  const limit = readLimit(req);
+  const sp = req.nextUrl.searchParams;
+  const query = clean(sp.get("query"), 100);
+  const page = readPage(req);
+  const pageSize = readPageSize(req);
 
-  const where =
-    query.length === 0
-      ? {}
-      : {
-          OR: [
-            { name: { contains: query } },
-            { code: { contains: query } },
-            { district: { contains: query } },
-            { regency: { contains: query } },
-            { province: { contains: query } },
-          ],
-        };
+  const plan = clean(sp.get("plan"));
+  const subscription = clean(sp.get("subscription"));
+  const access = sp.get("access"); // "1" = desa aktif, "0" = nonaktif
+  const activityRaw = sp.get("activity") || "";
+  const activity = (ACTIVITY_BANDS as readonly string[]).includes(activityRaw) ? (activityRaw as ActivityBand) : null;
 
-  const sortRaw = req.nextUrl.searchParams.get("sort") || "";
+  const and: Prisma.VillageWhereInput[] = [];
+  if (query) {
+    and.push({
+      OR: [
+        { name: { contains: query } },
+        { code: { contains: query } },
+        { district: { contains: query } },
+        { regency: { contains: query } },
+        { province: { contains: query } },
+      ],
+    });
+  }
+  if (plan) and.push({ subscriptionPlan: plan });
+  if (subscription) and.push({ subscriptionStatus: subscription });
+  if (access === "1" || access === "0") and.push({ isActive: access === "1" });
+  const where: Prisma.VillageWhereInput = and.length ? { AND: and } : {};
+
+  const sortRaw = sp.get("sort") || "";
   const sort = SORT_FIELDS.has(sortRaw) ? sortRaw : "createdAt";
-  const dir: "asc" | "desc" =
-    req.nextUrl.searchParams.get("dir") === "asc" ? "asc" : "desc";
+  const dir: "asc" | "desc" = sp.get("dir") === "asc" ? "asc" : "desc";
 
   const select = {
     id: true,
@@ -100,43 +98,61 @@ export async function GET(req: NextRequest) {
     createdAt: true,
   } as const;
 
-  type Base = Awaited<ReturnType<typeof prisma.village.findMany<{ select: typeof select }>>>[number];
-  const withActivity = (rows: Base[], map: Map<number, Date>) =>
-    rows.map((v) => ({ ...v, lastActiveAt: map.get(v.id) ?? null }));
+  const withActivity = <T extends { id: number }>(rows: T[], map: Map<number, VillageActivity>) =>
+    rows.map((v) => ({
+      ...v,
+      lastLoginAt: map.get(v.id)?.lastLoginAt ?? null,
+      lastActiveAt: map.get(v.id)?.lastActiveAt ?? null,
+    }));
 
-  if (sort === "lastActiveAt") {
-    // Urut menurut aktivitas butuh nilai semua desa yang cocok: ambil agregatnya lebih dulu, urutkan di memori, lalu potong.
-    const [all, activity] = await Promise.all([
-      prisma.village.findMany({ where, select }),
-      loadLastActive(),
-    ]);
-    const rows = withActivity(all, activity);
-    rows.sort((a, b) => {
-      const ta = a.lastActiveAt?.getTime() ?? null;
-      const tb = b.lastActiveAt?.getTime() ?? null;
-      // Desa yang belum pernah aktif selalu di akhir, apa pun arah urutannya.
+  // Opsi filter diambil dari data nyata (paket/langganan bisa bertambah tanpa mengubah kode).
+  const [planRows, statusRows] = await Promise.all([
+    prisma.village.groupBy({ by: ["subscriptionPlan"] }),
+    prisma.village.groupBy({ by: ["subscriptionStatus"] }),
+  ]);
+  const facets = {
+    plans: planRows.map((r) => r.subscriptionPlan).sort(),
+    statuses: statusRows.map((r) => r.subscriptionStatus).sort(),
+  };
+
+  let rows: ReturnType<typeof withActivity<Prisma.VillageGetPayload<{ select: typeof select }>>>;
+  let total: number;
+
+  if (ACTIVITY_SORTS.has(sort) || activity) {
+    // Aktivitas tidak ada di tabel desa: hitung untuk semua desa yang cocok, saring/urutkan di memori, baru potong halaman.
+    const [all, act] = await Promise.all([prisma.village.findMany({ where, select }), villageActivity(prisma)]);
+    const now = Date.now();
+    let list = withActivity(all, act);
+    if (activity) list = list.filter((v) => activityBand(v.lastActiveAt, now) === activity);
+    const key = sort === "lastLoginAt" ? "lastLoginAt" : "lastActiveAt";
+    list.sort((a, b) => {
+      const ta = a[key]?.getTime() ?? null;
+      const tb = b[key]?.getTime() ?? null;
+      // Desa tanpa jejak selalu di akhir, apa pun arah urutannya.
       if (ta === null && tb === null) return a.id - b.id;
       if (ta === null) return 1;
       if (tb === null) return -1;
       return dir === "asc" ? ta - tb : tb - ta;
     });
-    return NextResponse.json({ villages: rows.slice(0, limit) }, { status: 200 });
+    total = list.length;
+    rows = list.slice((page - 1) * pageSize, page * pageSize);
+  } else {
+    const orderBy: Prisma.VillageOrderByWithRelationInput[] =
+      sort === "region"
+        ? [{ province: dir }, { regency: dir }, { district: dir }, { id: "desc" }]
+        : [{ [sort]: dir }, { id: "desc" }];
+    const [found, count] = await Promise.all([
+      prisma.village.findMany({ where, orderBy, skip: (page - 1) * pageSize, take: pageSize, select }),
+      prisma.village.count({ where }),
+    ]);
+    total = count;
+    rows = withActivity(found, await villageActivity(prisma, found.map((v) => v.id)));
   }
 
-  const orderBy =
-    sort === "region"
-      ? [{ province: dir }, { regency: dir }, { district: dir }]
-      : [{ [sort]: dir }, { id: "desc" as const }];
-  const found = await prisma.village.findMany({
-    where,
-    orderBy,
-    take: limit,
-    select,
-  });
-  const activity = await loadLastActive(found.map((v) => v.id));
-  const villages = withActivity(found, activity);
-
-  return NextResponse.json({ villages }, { status: 200 });
+  return NextResponse.json(
+    { villages: rows, total, page, pageSize, facets },
+    { status: 200, headers: { "Cache-Control": "no-store" } },
+  );
 }
 
 export async function PATCH(req: NextRequest) {

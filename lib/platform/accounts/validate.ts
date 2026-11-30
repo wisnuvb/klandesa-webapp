@@ -29,12 +29,18 @@ export function parseReason(raw: unknown): Parsed<string> {
   return { ok: true, value: v };
 }
 
+export const ACCOUNT_SORTS = ["name", "village", "createdAt", "lastLogin", "lastActiveAt"] as const;
+export type AccountSort = (typeof ACCOUNT_SORTS)[number];
+
 export type AccountSearch = {
   q: string;
   type: AccountTypeFilter;
   villageId: number | null;
   status: AccountStatusFilter | null;
   page: number;
+  /** null = urutan bawaan (semua pengguna desa dulu, lalu warga; terbaru dulu di tiap kelompok). */
+  sort: AccountSort | null;
+  dir: "asc" | "desc";
 };
 
 export function parseAccountSearch(sp: URLSearchParams): Parsed<AccountSearch> {
@@ -59,7 +65,14 @@ export function parseAccountSearch(sp: URLSearchParams): Parsed<AccountSearch> {
     if (!/^[0-9]{1,4}$/.test(pRaw) || Number(pRaw) < 1 || Number(pRaw) > MAX_PAGE) return { ok: false, error: "Halaman tidak valid." };
     page = Number(pRaw);
   }
-  return { ok: true, value: { q, type: typeRaw, villageId, status, page } };
+  const sortRaw = sp.get("sort") ?? "";
+  let sort: AccountSort | null = null;
+  if (sortRaw) {
+    if (!(ACCOUNT_SORTS as readonly string[]).includes(sortRaw)) return { ok: false, error: "Urutan tidak valid." };
+    sort = sortRaw as AccountSort;
+  }
+  const dir = sp.get("dir") === "asc" ? "asc" : "desc";
+  return { ok: true, value: { q, type: typeRaw, villageId, status, page, sort, dir } };
 }
 
 export type ResidentSearch = { q: string; villageId: number | null; mode: "nik" | "name" };

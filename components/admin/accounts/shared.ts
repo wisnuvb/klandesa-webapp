@@ -6,11 +6,11 @@ import type { VillageRole } from "@/lib/permissions/client";
 export type VillageRef = { id: number; code: string; name: string };
 export type StaffRow = {
   kind: "staff"; id: number; name: string; emailMasked: string; role: string; village: VillageRef;
-  status: "active" | "inactive"; lastLogin: string | null;
+  status: "active" | "inactive"; lastLogin: string | null; lastActiveAt: string | null; createdAt: string;
 };
 export type CitizenRow = {
   kind: "citizen"; id: number; name: string; username: string; village: VillageRef;
-  status: "active" | "inactive" | "pending"; locked: boolean; lastLogin: string | null;
+  status: "active" | "inactive" | "pending"; locked: boolean; lastLogin: string | null; lastActiveAt: string | null; createdAt: string;
 };
 export type AccountRow = StaffRow | CitizenRow;
 export type SearchResult = { rows: AccountRow[]; total: number; page: number; pageSize: number };
@@ -57,6 +57,15 @@ export function fmtDateTime(iso: string | null | undefined): string {
   if (!iso) return "-";
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "-" : new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(d);
+}
+
+/** "Hari ini" / "Kemarin" / "N hari lalu"; "Belum pernah" bila kosong. */
+export function fmtRelative(iso: string | null | undefined): string {
+  if (!iso) return "Belum pernah";
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return "-";
+  const days = Math.max(0, Math.floor((Date.now() - t) / 86_400_000));
+  return days === 0 ? "Hari ini" : days === 1 ? "Kemarin" : `${days} hari lalu`;
 }
 
 export const roleLabel = (role: string) => ROLE_LABELS[role as VillageRole] ?? role;
