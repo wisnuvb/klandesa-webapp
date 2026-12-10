@@ -21,7 +21,8 @@ type RouteRule = {
  */
 const PATTERN_RULES: { pattern: RegExp; resource: PermissionResource; action: PermissionAction }[] = [
   // Pecah KK mengubah KK warga yang sudah ada (bukan membuat warga baru): izin "update" warga, sama seperti penyuntingan langsung.
-  { pattern: /^\/api\/kk\/\d+\/pecah$/, resource: "residents", action: "update" },
+  // Mutasi anggota dari Detail KK (pindah, meninggal, lahir, datang; langsung berlaku) mengubah data warga: izin yang sama.
+  { pattern: /^\/api\/kk\/\d+\/(pecah|mutasi)$/, resource: "residents", action: "update" },
   { pattern: /^\/api\/perencanaan\/rkpdes\/\d+\/persetujuan$/, resource: "perencanaan", action: "approve" },
   // RPJM Desa: persetujuan rancangan dan pembukaan kunci untuk perubahan = approve (Kepala Desa/admin).
   { pattern: /^\/api\/perencanaan\/rpjm\/\d+\/(persetujuan|buka-kunci)$/, resource: "perencanaan", action: "approve" },

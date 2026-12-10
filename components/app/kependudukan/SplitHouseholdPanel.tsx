@@ -1,12 +1,14 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { AlertTriangle, Info, Loader2, Split } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchSelect } from "@/components/ui/search-select";
+import { ArrivalForm } from "@/components/app/kependudukan/ArrivalForm";
+import { DepartureForm } from "@/components/app/kependudukan/DepartureForm";
 import { KK_HEAD_ROLE, normalizeKk } from "@/lib/kependudukan/household";
 import { FAMILY_ROLES } from "@/lib/kependudukan/mutasi-labels";
 import {
@@ -27,6 +29,16 @@ export interface SplitHousehold {
   ref?: number;
   members: { id: number; name: string; nikLast4: string; familyRole: string; /** Hidup dan belum pindah keluar. */ active: boolean }[];
 }
+
+type Mode = "kk-baru" | "MOVE_OUT" | "DEATH" | "BIRTH" | "MOVE_IN";
+
+const MODES: { v: Mode; t: string; d: string }[] = [
+  { v: "kk-baru", t: "Pecah KK", d: "Sebagian anggota pindah ke nomor KK baru di desa ini." },
+  { v: "MOVE_OUT", t: "Pindah desa", d: "Anggota pindah ke desa lain, tanpa nomor KK baru." },
+  { v: "DEATH", t: "Meninggal", d: "Anggota dicatat meninggal." },
+  { v: "BIRTH", t: "Lahir", d: "Bayi baru lahir masuk ke KK ini." },
+  { v: "MOVE_IN", t: "Datang", d: "Warga baru dari luar desa masuk ke KK ini." },
+];
 
 const SELECT_CLASS =
   "flex h-11 w-full rounded-md border border-input bg-input-background px-3 text-base shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring md:text-sm";
@@ -78,6 +90,21 @@ export function SplitHouseholdPanel({
   const [busy, setBusy] = useState(false);
   const [serverIssues, setServerIssues] = useState<SplitIssues | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  // Jenis mutasi. "kk-baru" = Pecah KK ke nomor KK baru di desa ini; sisanya mengikuti jenis di Buku Mutasi.
+  const [mode, setMode] = useState<Mode>(() => (household.members.filter((m) => m.active).length >= 2 ? "kk-baru" : "MOVE_OUT"));
+  // Lahir/Datang butuh Kependudukan v2 (null = belum diketahui). Dicek sekali saat formulir dibuka.
+  const [v2, setV2] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!open || v2 !== null) return;
+    let alive = true;
+    fetch("/api/kependudukan/status")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => alive && setV2(j ? Boolean(j.enabled) : null))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [open, v2]);
 
   const members: SplitMember[] = useMemo(
     () => household.members.map((m) => ({ id: m.id, name: m.name, familyRole: m.familyRole, active: m.active })),
@@ -97,7 +124,7 @@ export function SplitHouseholdPanel({
   const show = submitted;
   const newKkDigits = normalizeKk(input.newKk);
 
-  if (!allowed || active.length < 2) return null;
+  if (!allowed || active.length < 1) return null;
 
   const patch = (p: Partial<SplitInput>) => {
     setInput((cur) => ({ ...cur, ...p }));
@@ -145,7 +172,7 @@ export function SplitHouseholdPanel({
     return (
       <Button type="button" variant="outline" className="min-h-11" onClick={() => setOpen(true)}>
         <Split aria-hidden="true" />
-        Pecah KK
+        Pecah KK / Mutasi
       </Button>
     );
   }
@@ -155,17 +182,78 @@ export function SplitHouseholdPanel({
   const headId = `${uid}-head`;
   const addrId = `${uid}-addr`;
 
+  const canSplitKk = active.length >= 2;
+  const needsV2 = (m: Mode) => m === "BIRTH" || m === "MOVE_IN";
+  const modeDisabled = (m: Mode) => (m === "kk-baru" && !canSplitKk) || (needsV2(m) && v2 === false);
+  const modeNote = (m: Mode) =>
+    m === "kk-baru" && !canSplitKk ? "Butuh minimal 2 anggota aktif." : needsV2(m) && v2 === false ? "Butuh Kependudukan v2." : null;
+  const modeSwitch = (
+    <fieldset className="space-y-1" disabled={busy}>
+      <legend className="mb-1 text-sm font-medium">Jenis mutasi</legend>
+      <div role="radiogroup" aria-label="Jenis mutasi" className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+        {MODES.map((o) => (
+          <button
+            key={o.v}
+            type="button"
+            role="radio"
+            aria-checked={mode === o.v}
+            disabled={modeDisabled(o.v)}
+            onClick={() => setMode(o.v)}
+            className={`min-h-11 rounded-md border px-3 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${
+              mode === o.v ? "border-primary bg-primary text-primary-foreground" : "bg-background hover:bg-muted"
+            }`}
+          >
+            {o.t}
+          </button>
+        ))}
+      </div>
+      <p className="text-sm text-muted-foreground">
+        {MODES.find((o) => o.v === mode)?.d}
+        {modeNote(mode) ? ` ${modeNote(mode)}` : ""}
+      </p>
+    </fieldset>
+  );
+
+  if (mode !== "kk-baru") {
+    const kkKey = household.ref ?? household.kk;
+    const done = (info: { movedIds: number[] }) => {
+      setOpen(false);
+      onDone(info);
+    };
+    const cancel = () => {
+      setOpen(false);
+      onClosed?.();
+    };
+    return (
+      <section aria-label="Pecah KK dan mutasi" className="w-full space-y-5 rounded-md border p-4">
+        <header className="space-y-1">
+          <h3 className="flex items-center gap-2 font-semibold">
+            <Split aria-hidden="true" className="size-4" />
+            Pecah KK dan mutasi
+          </h3>
+        </header>
+        {modeSwitch}
+        {mode === "MOVE_OUT" || mode === "DEATH" ? (
+          <DepartureForm key={mode} type={mode} kkKey={kkKey} members={household.members} onDone={done} onCancel={cancel} />
+        ) : (
+          <ArrivalForm key={mode} type={mode} kkKey={kkKey} kkNumber={household.kk} onDone={done} onCancel={cancel} />
+        )}
+      </section>
+    );
+  }
+
   return (
-    <section aria-label="Pecah KK" className="w-full space-y-5 rounded-md border p-4">
+    <section aria-label="Pecah KK dan mutasi" className="w-full space-y-5 rounded-md border p-4">
       <header className="space-y-1">
         <h3 className="flex items-center gap-2 font-semibold">
           <Split aria-hidden="true" className="size-4" />
-          Pecah KK
+          Pecah KK dan mutasi
         </h3>
         <p className="text-sm text-muted-foreground">
           Pindahkan sebagian anggota ke nomor KK baru. Anggota yang tidak dipilih tetap di KK ini. Hanya untuk KK baru; untuk pindah ke KK yang sudah ada, pakai Mutasi › Perubahan KK.
         </p>
       </header>
+      {modeSwitch}
 
       <fieldset className="space-y-2" aria-describedby={issues.moves && show ? `${uid}-moves-err` : undefined}>
         <legend className="mb-1 text-sm font-medium">Siapa yang pindah ke KK baru?</legend>

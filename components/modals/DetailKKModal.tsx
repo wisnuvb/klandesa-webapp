@@ -141,7 +141,7 @@ export function DetailKKModal({ isOpen, onClose, kkData, canSplit = false, onCha
     familyRole: a.status_family,
     active: a.is_active ?? a.is_live === "Y",
   }));
-  const canOfferSplit = canSplit && splitMembers.filter((m) => m.active).length >= 2;
+  const canOfferSplit = canSplit && splitMembers.some((m) => m.active);
   const [splitOpen, setSplitOpen] = useState(false);
   const splitRef = useRef<HTMLDivElement>(null);
   // Dialog sungguhan: fokus pindah ke modal, Escape menutup (kecuali ada daftar pilihan terbuka), fokus kembali ke pemicu.
@@ -297,7 +297,7 @@ export function DetailKKModal({ isOpen, onClose, kkData, canSplit = false, onCha
                   </div>
                 </div>
 
-                {/* Pecah KK: formulir dibuka dari tombol di footer; hanya bila ada ≥2 anggota aktif dan peran boleh mengubah warga */}
+                {/* Pecah KK / Mutasi: formulir dibuka dari tombol di footer; hanya bila ada anggota aktif dan peran boleh mengubah warga */}
                 {canOfferSplit && splitOpen ? (
                   <div ref={splitRef} className="p-6 border-b">
                     <SplitHouseholdPanel
@@ -484,7 +484,7 @@ export function DetailKKModal({ isOpen, onClose, kkData, canSplit = false, onCha
                 {canOfferSplit && !splitOpen ? (
                   <Button className="mr-auto min-h-11 gap-2 px-5 font-semibold shadow-sm" onClick={openSplit}>
                     <Split aria-hidden="true" className="h-4 w-4" />
-                    Pecah KK
+                    Pecah KK / Mutasi
                   </Button>
                 ) : null}
                 <Button variant="outline" className="min-h-11 px-5" onClick={onClose}>

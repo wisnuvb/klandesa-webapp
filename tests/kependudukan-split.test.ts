@@ -146,14 +146,14 @@ describe("panel Pecah KK (render awal)", () => {
   const render = (h: ReturnType<typeof hh>, allowed?: boolean) =>
     renderToStaticMarkup(createElement(SplitHouseholdPanel, { household: h, onDone: () => {}, allowed }));
 
-  it("tampil sebagai tombol bila ada ≥2 anggota aktif", () => {
+  it("tampil sebagai tombol bila ada anggota aktif", () => {
     const html = render(hh([{ id: 1, active: true }, { id: 2, active: true }]));
     assert.match(html, /<button[^>]*>.*Pecah KK/s);
-    assert.ok(!html.includes('aria-label="Pecah KK"'), "formulir tidak terbuka sebelum diklik");
+    assert.ok(!html.includes('aria-label="Pecah KK dan mutasi"'), "formulir tidak terbuka sebelum diklik");
   });
 
-  it("tidak tampil bila anggota aktif kurang dari 2 (yang meninggal/pindah tidak dihitung)", () => {
-    assert.equal(render(hh([{ id: 1, active: true }, { id: 2, active: false }, { id: 3, active: false }])), "");
+  it("tidak tampil bila tak ada anggota aktif (yang meninggal/pindah tidak dihitung)", () => {
+    assert.equal(render(hh([{ id: 1, active: false }, { id: 2, active: false }])), "");
   });
 
   it("tidak tampil untuk peran tanpa izin ubah warga", () => {
@@ -187,11 +187,13 @@ describe("modal Detail KK (halaman Data KK)", () => {
     assert.ok(!html.includes("Edit Data KK"));
   });
 
-  it("tanpa izin, atau bila yang aktif kurang dari 2, tombol tidak ditawarkan", () => {
+  it("tanpa izin, atau bila tak ada anggota aktif, tombol tidak ditawarkan", () => {
     assert.ok(!render({ kkData: kk(), canSplit: false }).includes("Pecah KK"));
     const one = kk();
     one.anggotaKeluarga[1].is_active = false;
     one.anggotaKeluarga[2].is_active = false;
+    assert.ok(render({ kkData: one, canSplit: true }).includes("Pecah KK"), "satu anggota aktif masih bisa dicatat meninggal/pindah");
+    one.anggotaKeluarga[0].is_active = false;
     assert.ok(!render({ kkData: one, canSplit: true }).includes("Pecah KK"));
   });
 });
