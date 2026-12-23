@@ -7,7 +7,8 @@ import {
 } from "@/lib/billing/service";
 import type { BillingProductType } from "@/lib/billing/catalog";
 import { buildLinkquCallbackUrl } from "@/lib/linkqu/callback-url";
-import { LENGKAP_INCLUDED_ADDON_CODES, isLengkapPlan } from "@/lib/billing/lengkap";
+import { LENGKAP_INCLUDED_ADDON_CODES, } from "@/lib/billing/lengkap";
+import { opensAllModules } from "@/lib/billing/free-plan";
 import {
   isAllowedLinkquVaBankCode,
   normalizeIdPhone,
@@ -163,15 +164,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (isLengkapPlan(village.subscriptionPlan)) {
-      // Fitur sudah termasuk di Paket Lengkap; cegah desa membayar dua kali.
+    if (opensAllModules(village.subscriptionPlan)) {
+      // Fitur sudah termasuk di Paket Gratis/Lengkap; cegah desa membayar yang sudah dimiliki.
       if (productType === "module_addon" && LENGKAP_INCLUDED_ADDON_CODES.has(planCode)) {
         return NextResponse.json(
           {
             error:
               planCode === "website"
                 ? "Website Desa dipesan lewat menu Website sebagai layanan khusus, bukan add-on modul."
-                : "Modul ini sudah termasuk di Paket Lengkap, tidak perlu add-on.",
+                : "Modul ini sudah termasuk di paket Anda, tidak perlu add-on.",
           },
           { status: 400 },
         );

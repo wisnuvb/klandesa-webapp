@@ -35,7 +35,7 @@ const landingPageSeoMap: Record<LandingPageSeoKey, LandingPageSeoConfig> = {
     title: "Klandesa — Aplikasi Desa Terpadu Berbasis SDGs",
     absoluteTitle: true,
     description:
-      "Aplikasi desa terpadu: data warga, surat, APB Desa, Dana Desa, RKP Desa, SDGs, dan aplikasi seluler. Paket Lengkap Rp3,5 juta, trial gratis 14 hari.",
+      "Aplikasi desa terpadu: data warga, surat, APB Desa, Dana Desa, RKP Desa, SDGs, dan aplikasi seluler. Gratis untuk desa terverifikasi.",
     keywords: [
       "aplikasi desa",
       "sistem informasi desa",
@@ -95,7 +95,7 @@ const landingPageSeoMap: Record<LandingPageSeoKey, LandingPageSeoConfig> = {
     pathname: "/solusi/desa",
     title: "Aplikasi untuk Kepala Desa, Sekdes & Perangkat Desa",
     description:
-      "Aplikasi desa untuk kepala desa, sekdes, dan perangkat: surat daring, data warga, APB Desa, Dana Desa, RKP Desa, dan laporan dalam satu login. Coba gratis 14 hari.",
+      "Aplikasi desa untuk kepala desa, sekdes, dan perangkat: surat daring, data warga, APB Desa, Dana Desa, RKP Desa, dan laporan dalam satu login. Gratis untuk desa terverifikasi.",
     keywords: [
       "aplikasi desa",
       "aplikasi untuk kepala desa",
@@ -117,13 +117,13 @@ const landingPageSeoMap: Record<LandingPageSeoKey, LandingPageSeoConfig> = {
   },
   harga: {
     pathname: "/harga",
-    title: "Harga Paket Lengkap — Rp3,5 jt, Lalu Rp100 rb/bln",
+    title: "Harga — Gratis untuk Desa Terverifikasi",
     description:
-      "Satu Paket Lengkap: Rp3.500.000 di awal (termasuk tahun pertama), lalu Rp100.000/bulan mulai tahun ke-2. Semua fitur terbuka, trial gratis 14 hari.",
+      "Aplikasi desa gratis untuk desa terverifikasi. Bayar hanya layanan tambahan: Website Desa, GPS absensi, kapasitas arsip, dan kredit AI.",
     keywords: [
       "harga aplikasi desa",
       "harga klandesa",
-      "paket lengkap klandesa",
+      "aplikasi desa gratis",
       "aplikasi desa murah",
       "sistem informasi desa",
     ],

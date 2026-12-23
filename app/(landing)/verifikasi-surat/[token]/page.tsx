@@ -1,3 +1,4 @@
+import { isVillageVerified } from "@/lib/village-verification/status";
 import type { Metadata } from "next";
 import { BadgeCheck, ShieldAlert } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -23,7 +24,7 @@ export default async function VerifikasiSuratPage({ params }: { params: Promise<
         where: { id, status: "completed" },
         select: {
           templateName: true, letterNumber: true, letterDate: true, applicantName: true, signerName: true, signerRole: true,
-          village: { select: { name: true, district: true, regency: true } },
+          village: { select: { name: true, district: true, regency: true, verificationStatus: true } },
         },
       })
     : null;
@@ -32,10 +33,17 @@ export default async function VerifikasiSuratPage({ params }: { params: Promise<
     <main className="mx-auto flex min-h-[60vh] max-w-xl flex-col gap-6 px-4 pb-16 pt-32 sm:px-6">
       {letter ? (
         <>
-          <div className="flex items-center gap-3 text-emerald-700">
-            <BadgeCheck className="h-10 w-10" aria-hidden />
-            <h1 className="text-2xl font-bold">Surat ini tercatat sah</h1>
-          </div>
+          {isVillageVerified(letter.village) ? (
+            <div className="flex items-center gap-3 text-emerald-700">
+              <BadgeCheck className="h-10 w-10" aria-hidden />
+              <h1 className="text-2xl font-bold">Surat ini tercatat sah</h1>
+            </div>
+          ) : (
+            <div className="flex items-center gap-3 text-amber-700">
+              <ShieldAlert className="h-10 w-10" aria-hidden />
+              <h1 className="text-2xl font-bold">Penerbit belum terverifikasi</h1>
+            </div>
+          )}
           <dl className="grid grid-cols-[9rem_1fr] gap-x-4 gap-y-3 rounded-xl border p-5 text-sm">
             <dt className="text-muted-foreground">Jenis surat</dt><dd className="font-medium">{letter.templateName}</dd>
             <dt className="text-muted-foreground">Nomor surat</dt><dd className="font-medium">{letter.letterNumber}</dd>
@@ -45,7 +53,10 @@ export default async function VerifikasiSuratPage({ params }: { params: Promise<
             {letter.signerName ? (<><dt className="text-muted-foreground">Penandatangan</dt><dd>{letter.signerName}</dd></>) : null}
           </dl>
           <p className="text-sm text-muted-foreground">
-            Surat ini tercatat diterbitkan oleh pemerintah desa melalui Klandesa. Ini pengecekan catatan digital, bukan tanda tangan elektronik
+            {isVillageVerified(letter.village)
+              ? "Surat ini tercatat diterbitkan oleh pemerintah desa melalui Klandesa."
+              : "Surat ini tercatat di Klandesa, tetapi akun penerbitnya belum terbukti mewakili pemerintah desa. Jangan menganggapnya surat resmi sebelum memastikan ke kantor desa."}{" "}
+            Ini pengecekan catatan digital, bukan tanda tangan elektronik
             tersertifikasi. Nama pemohon sengaja disamarkan; cocokkan inisial dan nomor surat dengan dokumen yang Anda terima.
           </p>
         </>

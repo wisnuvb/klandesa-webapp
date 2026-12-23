@@ -1,9 +1,8 @@
 import { ArrowRight, Sparkles, Target } from "lucide-react";
 import Link from "next/link";
 
-import { LENGKAP_SETUP_FEE } from "@/lib/billing/lengkap";
+import { FREE_CTA, FREE_HEADLINE, PAID_ONLY_LINE } from "@/lib/marketing/offer";
 
-const SETUP_FEE_LABEL = `Rp${(LENGKAP_SETUP_FEE / 1_000_000).toLocaleString("id-ID")} juta`;
 
 /** Dekoratif hero: satu lapisan absolute penuh, aksen lebih kuat di kanan. */
 function HeroBackdropDecor() {
@@ -88,10 +87,10 @@ export function HeroSection({
           <div className="flex flex-wrap gap-3">
             <div className="flex items-center gap-2 bg-white/70 backdrop-blur-sm px-4 py-2 rounded-full shadow-sm border border-teal-100">
               <Sparkles className="w-4 h-4 text-amber-500" aria-hidden />
-              <span className="text-sm text-gray-700">Satu Paket Lengkap {SETUP_FEE_LABEL}, sudah termasuk tahun pertama</span>
+              <span className="text-sm text-gray-700">{FREE_HEADLINE}</span>
             </div>
             <div className="flex items-center gap-2 bg-white/70 backdrop-blur-sm px-4 py-2 rounded-full shadow-sm border border-indigo-100">
-              <span className="text-sm text-gray-700">Trial gratis 14 hari • semua fitur terbuka</span>
+              <span className="text-sm text-gray-700">{PAID_ONLY_LINE}</span>
             </div>
           </div>
 
@@ -101,7 +100,7 @@ export function HeroSection({
               onClick={onRegisterClick}
               className="group inline-flex items-center justify-center gap-2 bg-linear-to-r from-[#0d9488] to-[#0f766e] text-white px-8 py-4 rounded-xl hover:shadow-xl transition-all hover:scale-[1.02] cursor-pointer"
             >
-              Coba gratis 14 hari
+              {FREE_CTA}
               <ArrowRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
             </button>
             <Link
@@ -121,7 +120,7 @@ export function HeroSection({
 
           <div className="rounded-2xl border border-teal-100 bg-white/75 px-4 py-3 text-sm text-gray-700 max-w-md">
             <strong className="text-[#0d9488]">Akses awal:</strong> SDGs, RPJMDes, peta wilayah,
-            unduhan Kemendesa, dan Asisten AI sudah termasuk Paket Lengkap; fiturnya masih
+            unduhan Kemendesa, dan Asisten AI sudah termasuk Paket Gratis; fiturnya masih
             disempurnakan bersama desa pengguna.
           </div>
         </div>

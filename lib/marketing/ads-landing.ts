@@ -1,8 +1,9 @@
-import { BILLING_CATALOG, formatIdr } from "@/lib/billing/catalog";
+import { formatIdr } from "@/lib/billing/catalog";
+import { PAID_FROM } from "@/lib/marketing/offer";
 
 /**
  * Isi dan konfigurasi halaman tujuan iklan Meta (/desa-digital).
- * Angka harga selalu dibaca dari katalog billing; klaim fitur hanya yang tercantum di halaman /harga.
+ * Angka harga selalu dibaca dari lib/marketing/offer.ts (katalog billing); klaim fitur hanya yang tercantum di halaman /harga.
  */
 export const ADS_LANDING_PATH = "/desa-digital";
 export const ADS_FORM_ID = "minta-dihubungi";
@@ -15,12 +16,10 @@ export function adsWhatsAppHref(): string {
   return `https://wa.me/${ADS_WA_NUMBER}?text=${encodeURIComponent(ADS_WA_MESSAGE)}`;
 }
 
-const LENGKAP = BILLING_CATALOG.desa_package.tiers.lengkap;
-
 export const ADS_PRICE = {
-  setup: formatIdr(LENGKAP.setupFee),
-  monthly: formatIdr(LENGKAP.monthlyFee),
-  trialDays: 14,
+  core: formatIdr(0),
+  website: PAID_FROM.websiteSetup,
+  gps: PAID_FROM.gps,
 } as const;
 
 export const ADS_BENEFITS = [
@@ -49,7 +48,7 @@ export const ADS_BENEFITS = [
 export const ADS_STEPS = [
   { title: "Isi formulir atau chat WhatsApp", body: "Cukup nama, nomor WhatsApp, dan nama desa." },
   { title: "Tim kami menghubungi Anda", body: "Kami jawab pertanyaan dan tunjukkan fitur yang relevan untuk desa Anda." },
-  { title: `Coba gratis ${ADS_PRICE.trialDays} hari`, body: "Aktifkan trial untuk desa Anda dan lihat sendiri apakah cocok." },
+  { title: "Daftar dan verifikasi desa", body: "Unggah SK jabatan dan surat penunjukan. Akses penuh terbuka setelah kami setujui." },
 ] as const;
 
 /** Ringkas parameter iklan dari URL untuk catatan lead (tanpa data pribadi). */

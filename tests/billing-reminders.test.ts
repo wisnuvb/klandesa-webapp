@@ -77,12 +77,12 @@ describe("isi pengingat", () => {
     const lama = buildReminderContent({ plan, villageName: "Karanganyar", subscriptionPlan: "starter", billingUrl: url });
     assert.doesNotMatch(lama.body, /Rp\s?100\.000/);
   });
-  it("trial menyebut harga paket dan 12 bulan pertama", () => {
+  it("trial: beralih ke paket gratis, tanpa menagih paket", () => {
     const plan = pickSubscriptionReminder({ status: "trial", expiry: inDays(0.4), now })!;
     const c = buildReminderContent({ plan, villageName: "X", subscriptionPlan: "lengkap", billingUrl: url });
     assert.match(c.title, /besok/);
-    assert.match(c.body, /Rp\s?3\.500\.000/);
-    assert.match(c.body, /12 bulan/);
+    assert.match(c.body, /Paket Gratis/);
+    assert.doesNotMatch(c.body, /Rp\s?\d/);
   });
   it("arsip menyebut kapasitas, kuota dasar, dan bahwa file tidak dihapus", () => {
     const plan = pickArsipReminder({ expiry: inDays(6), now })!;

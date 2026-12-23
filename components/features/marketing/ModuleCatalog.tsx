@@ -47,7 +47,7 @@ export function ModuleCatalog({ modules, countLabel }: Props) {
         <p className="text-gray-600 max-w-3xl">
           Daftar ini sama dengan fitur di aplikasi Klandesa. Yang bertanda{" "}
           <span className="font-medium text-amber-800">{EARLY_ACCESS_LABEL}</span> masih
-          sudah termasuk Paket Lengkap dan masih disempurnakan bersama desa pengguna.
+          sudah termasuk Paket Gratis dan masih disempurnakan bersama desa pengguna.
         </p>
       </div>
 

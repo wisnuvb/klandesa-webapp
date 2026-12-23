@@ -18,7 +18,7 @@ import {
   Users,
 } from "lucide-react";
 
-import { LENGKAP_SETUP_FEE } from "@/lib/billing/lengkap";
+import { FREE_CTA, FREE_HEADLINE } from "@/lib/marketing/offer";
 
 export type NavLink = {
   title: string;
@@ -42,7 +42,6 @@ export type NavGroup = {
 
 export type NavItem = { type: "group"; group: NavGroup } | { type: "link"; label: string; href: string };
 
-const rupiahJuta = `Rp${(LENGKAP_SETUP_FEE / 1_000_000).toLocaleString("id-ID")} juta`;
 
 /**
  * Tautan hash memakai bentuk "/#id" agar bekerja dari halaman mana pun dan tetap berupa <a href> yang bisa di-crawl.
@@ -76,9 +75,9 @@ export const NAV_ITEMS: NavItem[] = [
       ],
       feature: {
         kind: "register",
-        eyebrow: "Mulai tanpa risiko",
-        title: "Coba gratis 14 hari",
-        desc: "Semua fitur terbuka, tanpa bayar di muka.",
+        eyebrow: "Mulai tanpa biaya",
+        title: FREE_CTA,
+        desc: "Akses penuh setelah desa Anda terverifikasi.",
         cta: "Daftar sekarang",
       },
     },
@@ -122,9 +121,9 @@ export const NAV_ITEMS: NavItem[] = [
       ],
       feature: {
         kind: "link",
-        eyebrow: "Paket Lengkap",
-        title: `${rupiahJuta}, sudah termasuk tahun pertama`,
-        desc: "Semua fitur terbuka. Mulai tahun ke-2 Rp100 ribu per bulan.",
+        eyebrow: "Harga",
+        title: FREE_HEADLINE,
+        desc: "Bayar hanya layanan tambahan, seperti Website Desa dan GPS absensi.",
         href: "/harga",
         cta: "Lihat harga",
       },

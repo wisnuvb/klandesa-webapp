@@ -83,7 +83,9 @@ describe("kesehatan data desa: pemeriksaan satuan", () => {
   });
 
   it("langganan kedaluwarsa tetapi masih ada aktivitas", () => {
-    const expired = healthy({ village: { ...healthy().village, subscriptionStatus: "active", subscriptionExpiry: days(-2) }, auditEvents7d: 7 });
+    // Masa berlaku habis = turun ke paket gratis (bukan terkunci), jadi bukan temuan.
+    assert.equal(checkExpiredButActive(healthy({ village: { ...healthy().village, subscriptionStatus: "active", subscriptionExpiry: days(-2) }, auditEvents7d: 7 })), null);
+    const expired = healthy({ village: { ...healthy().village, subscriptionStatus: "cancelled", subscriptionExpiry: null }, auditEvents7d: 7 });
     const f = checkExpiredButActive(expired);
     assert.equal(f?.id, "expired-with-activity");
     assert.equal(f?.count, 7);
@@ -99,8 +101,9 @@ describe("kesehatan data desa: pemeriksaan satuan", () => {
     assert.equal(checkSubscriptionEnding(healthy({ village: { ...base, subscriptionStatus: "trial", subscriptionExpiry: days(10) } })), null);
     assert.equal(checkSubscriptionEnding(healthy({ village: { ...base, subscriptionStatus: "active", subscriptionExpiry: days(5) } }))?.id, "subscription-ending");
     assert.equal(checkSubscriptionEnding(healthy({ village: { ...base, subscriptionStatus: "active", subscriptionExpiry: days(8) } })), null);
-    // trial yang sudah lewat = fase tenggang (readable, tidak writable)
-    assert.equal(checkSubscriptionEnding(healthy({ village: { ...base, subscriptionStatus: "trial", subscriptionExpiry: days(-1) } }))?.id, "in-grace");
+    // trial yang sudah lewat = paket gratis, tidak ada peringatan; tenggang hanya bila diatur manual
+    assert.equal(checkSubscriptionEnding(healthy({ village: { ...base, subscriptionStatus: "trial", subscriptionExpiry: days(-1) } })), null);
+    assert.equal(checkSubscriptionEnding(healthy({ village: { ...base, subscriptionStatus: "grace", subscriptionExpiry: days(3) } }))?.id, "in-grace");
     // tanpa masa berlaku: tidak ada peringatan
     assert.equal(checkSubscriptionEnding(healthy({ village: { ...base, subscriptionStatus: "active", subscriptionExpiry: null } })), null);
   });
@@ -254,7 +257,8 @@ describe("langganan: validasi & hitung", () => {
   });
 
   it("validateSet: paket & status harus dari daftar sah", () => {
-    assert.equal(validateSet({ plan: "gratis", status: "active", expiry: days(5).toISOString() }, now).ok, false);
+    assert.equal(validateSet({ plan: "platinum", status: "active", expiry: days(5).toISOString() }, now).ok, false);
+    assert.equal(validateSet({ plan: "gratis", status: "active", expiry: null }, now).ok, true);
     assert.equal(validateSet({ plan: "lengkap", status: "aktif", expiry: days(5).toISOString() }, now).ok, false);
     for (const plan of ["starter", "profesional", "enterprise", "lengkap"]) {
       assert.equal(validateSet({ plan, status: "active", expiry: days(5).toISOString() }, now).ok, true, plan);

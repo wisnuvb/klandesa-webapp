@@ -1,15 +1,17 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { freePlanData, isFreePlan } from "@/lib/billing/free-plan";
 
 export type SubscriptionStatusSummary = {
+  subscriptionPlan?: string | null;
   subscriptionStatus?: string | null;
   subscriptionExpiry?: Date | null;
 };
 
 export type SubscriptionPhase = "trial" | "grace" | "active" | "inactive";
 
+/** Lama uji coba lama; pendaftaran baru tidak lagi memakai uji coba (dipakai metrik desa lama). */
 export const TRIAL_DAYS = 14;
-export const GRACE_DAYS = 7;
 /** Tampilkan banner peringatan saat paket berbayar akan habis dalam N hari. */
 export const SUBSCRIPTION_EXPIRING_SOON_DAYS = 30;
 export const SUBSCRIPTION_EXPIRING_URGENT_DAYS = 7;
@@ -23,7 +25,10 @@ function isExpired(expiry: Date | null | undefined, now = Date.now()): boolean {
   return expiry.getTime() <= now;
 }
 
-/** Fase langganan tanpa mutasi DB (sync). */
+/**
+ * Fase langganan tanpa mutasi DB (sync). Model freemium: masa berlaku yang habis TIDAK mengunci desa, ia turun ke paket
+ * gratis (fase "active"). "inactive" hanya untuk yang sengaja dimatikan admin (inactive/cancelled) atau status tak dikenal.
+ */
 export function resolveSubscriptionPhase(
   village: SubscriptionStatusSummary,
   now = Date.now(),
@@ -31,23 +36,9 @@ export function resolveSubscriptionPhase(
   const status = String(village.subscriptionStatus ?? "").toLowerCase();
   const expiry = village.subscriptionExpiry;
 
-  if (status === "inactive" || status === "cancelled") return "inactive";
-
-  if (status === "active") {
-    if (isExpired(expiry, now)) return "inactive";
-    return "active";
-  }
-
-  if (status === "trial") {
-    if (isExpired(expiry, now)) return "grace";
-    return "trial";
-  }
-
-  if (status === "grace") {
-    if (isExpired(expiry, now)) return "inactive";
-    return "grace";
-  }
-
+  if (status === "active") return "active";
+  if (status === "trial") return isExpired(expiry, now) ? "active" : "trial";
+  if (status === "grace") return isExpired(expiry, now) ? "active" : "grace";
   return "inactive";
 }
 
@@ -91,6 +82,7 @@ export function isVillagePaidSubscriptionActive(
   village: SubscriptionStatusSummary,
   now = Date.now(),
 ): boolean {
+  if (isFreePlan(village.subscriptionPlan)) return false;
   const status = String(village.subscriptionStatus ?? "").toLowerCase();
   if (status !== "active") return false;
   if (isExpired(village.subscriptionExpiry, now)) return false;
@@ -133,46 +125,26 @@ export function getSubscriptionPhaseInfo(
 }
 
 /**
- * Lazy transition trial→grace→inactive in DB. `changed` = true hanya bila baris desa benar-benar
- * ditulis; pemanggil yang sudah memegang baris desa cukup mengambil ulang saat `changed`.
+ * Pindahkan desa yang masa uji coba/tenggang/langganannya habis ke paket gratis (ditulis saat pertama diakses).
+ * `changed` = true hanya bila baris desa benar-benar ditulis; pemanggil yang sudah memegang baris desa cukup mengambil
+ * ulang saat `changed`. Status yang dimatikan admin (inactive/cancelled) tidak disentuh.
  */
 export async function applySubscriptionTransition(
   villageId: number,
   village: SubscriptionStatusSummary,
 ): Promise<{ phase: SubscriptionPhase; changed: boolean }> {
-  const now = new Date();
   const status = String(village.subscriptionStatus ?? "").toLowerCase();
-  const expiry = village.subscriptionExpiry;
+  const lapsed = (status === "trial" || status === "grace" || status === "active") && isExpired(village.subscriptionExpiry);
 
-  if (status === "trial" && expiry && expiry.getTime() <= now.getTime()) {
-    const graceExpiry = new Date(now.getTime() + GRACE_DAYS * MS_PER_DAY);
-    await prisma.village.update({
-      where: { id: villageId },
-      data: { subscriptionStatus: "grace", subscriptionExpiry: graceExpiry },
-    });
-    return { phase: "grace", changed: true };
-  }
-
-  if (status === "grace" && expiry && expiry.getTime() <= now.getTime()) {
-    await prisma.village.update({
-      where: { id: villageId },
-      data: { subscriptionStatus: "inactive", subscriptionExpiry: null },
-    });
-    return { phase: "inactive", changed: true };
-  }
-
-  if (status === "active" && expiry && expiry.getTime() <= now.getTime()) {
-    await prisma.village.update({
-      where: { id: villageId },
-      data: { subscriptionStatus: "inactive" },
-    });
-    return { phase: "inactive", changed: true };
+  if (lapsed) {
+    await prisma.village.update({ where: { id: villageId }, data: freePlanData() });
+    return { phase: "active", changed: true };
   }
 
   return { phase: resolveSubscriptionPhase(village), changed: false };
 }
 
-/** Lazy transition trial→grace→inactive in DB. */
+/** Seperti applySubscriptionTransition, hanya mengembalikan fasenya. */
 export async function resolveSubscriptionPhaseWithTransition(
   villageId: number,
   village: SubscriptionStatusSummary,

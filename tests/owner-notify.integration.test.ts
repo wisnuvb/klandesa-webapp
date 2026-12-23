@@ -23,13 +23,13 @@ describe("isi email pemilik (murni)", () => {
     assert.deepEqual(ownerRecipients(env({ OWNER_NOTIFY_EMAIL: "bukan-email" })), [DEFAULT_OWNER_RECIPIENT]);
   });
 
-  it("pendaftaran: memuat desa, lokasi, kontak, trial; teks dinamis di-escape; tanpa kata sandi", () => {
+  it("pendaftaran: memuat desa, lokasi, kontak; teks dinamis di-escape; tanpa kata sandi", () => {
     const m = buildVillageRegisteredEmail({
       villageName: "Desa <b>Maju</b>", villageCode: "desa-maju", district: "K", regency: "R", province: "P",
-      headName: "Budi & Ani", email: "budi@desa.id", phone: null, referralCode: "REF1", trialDays: 14,
-      trialExpiry: new Date("2026-11-19T00:00:00Z"), registeredAt: new Date("2026-11-05T03:00:00Z"),
+      headName: "Budi & Ani", email: "budi@desa.id", phone: null, referralCode: "REF1",
+      registeredAt: new Date("2026-11-05T03:00:00Z"),
     });
-    assert.match(m.subject, /Desa baru daftar \(trial\)/);
+    assert.match(m.subject, /Desa baru daftar:/);
     assert.ok(!m.html.includes("<b>Maju</b>"), "HTML tidak di-escape");
     assert.match(m.html, /&lt;b&gt;Maju&lt;\/b&gt;/);
     assert.match(m.text, /Kode referral: REF1/);

@@ -76,7 +76,7 @@ export function GrowthSection({ data }: { data: OverviewPayload["villages"]["gro
   const totalConv = data.reduce((t, g) => t + g.converted, 0);
   return (
     <ChartPanel
-      summary={`${formatNumberId(totalReg)} desa mendaftar dalam 12 bulan terakhir; ${formatNumberId(totalConv)} di antaranya sudah pernah membayar Paket Desa (kelompok per bulan pendaftaran, WIB).`}
+      summary={`${formatNumberId(totalReg)} desa mendaftar dalam 12 bulan terakhir; ${formatNumberId(totalConv)} di antaranya sudah pernah membayar (paket atau add-on; kelompok per bulan pendaftaran, WIB).`}
       rows={data}
       rowKey={(r) => r.key}
       isEmpty={totalReg === 0}
@@ -105,7 +105,7 @@ export function StatusDistribution({ villages }: { villages: OverviewPayload["vi
           <dd className="font-medium tabular-nums">≤ 7 hari: {expiring.d7} · ≤ 14 hari: {expiring.d14} · ≤ 30 hari: {expiring.d30}</dd>
         </div>
         <div>
-          <dt className="text-xs text-muted-foreground">Konversi trial → berbayar ({conversion.windowDays} hari)</dt>
+          <dt className="text-xs text-muted-foreground">Konversi pendaftar → berbayar ({conversion.windowDays} hari)</dt>
           <dd className="font-medium tabular-nums">
             {conversion.rate == null ? "Belum cukup data" : `${formatPercent(conversion.rate)} (${conversion.converted} dari ${conversion.eligible} desa)`}
           </dd>
@@ -291,8 +291,8 @@ export function MrrBreakdown({ mrr }: { mrr: OverviewPayload["villages"]["mrr"] 
           </div>
         )}
         <p className="tabular-nums">
-          Dihitung dari {formatNumberId(mrr.activeVillages)} desa berlangganan aktif yang pernah membayar paket.{" "}
-          <strong>{formatNumberId(mrr.activeWithoutPaidInvoice)}</strong> desa lain berstatus aktif tetapi belum punya tagihan paket lunas (diaktifkan manual/gratis/migrasi), jadi tidak dihitung.
+          Dihitung dari {formatNumberId(mrr.activeVillages)} desa yang membayar paket.{" "}
+          <strong>{formatNumberId(mrr.activeWithoutPaidInvoice)}</strong> desa lain aktif tanpa paket berbayar (paket gratis atau diaktifkan manual). Add-on yang mereka beli tetap dihitung.
         </p>
         <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
           {mrr.assumptions.map((a) => <li key={a}>{a}</li>)}

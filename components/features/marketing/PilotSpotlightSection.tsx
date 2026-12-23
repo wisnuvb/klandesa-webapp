@@ -4,7 +4,7 @@ import { EARLY_ACCESS_LABEL } from "@/lib/marketing/copy";
 
 /**
  * Narasi jujur pengganti social proof berangka besar: beberapa fitur masih berlabel akses awal
- * (sudah termasuk Paket Lengkap, masih disempurnakan bersama desa pengguna).
+ * (sudah termasuk Paket Gratis, masih disempurnakan bersama desa pengguna).
  */
 export function PilotSpotlightSection() {
   return (
@@ -17,7 +17,7 @@ export function PilotSpotlightSection() {
         <p className="text-gray-700 text-lg leading-relaxed">
           Klandesa dikembangkan bersama desa pengguna. Fitur seperti SDGs lengkap dan unduhan Kemendesa
           ditandai <span className="font-semibold text-[#4338ca]">{EARLY_ACCESS_LABEL}</span>: sudah bisa
-          dipakai dan termasuk Paket Lengkap, tetapi masih disempurnakan dari masukan desa.
+          dipakai dan termasuk Paket Gratis, tetapi masih disempurnakan dari masukan desa.
         </p>
       </div>
     </section>

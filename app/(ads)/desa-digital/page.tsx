@@ -14,9 +14,9 @@ import { StickyBar, TrialButton, ViewContentTracker, WhatsAppLink } from "./_com
  * Panduan lengkap: docs/ADS_META.md
  */
 export const metadata: Metadata = {
-  title: { absolute: "Aplikasi Desa Digital — Coba Gratis 14 Hari | Klandesa" },
+  title: { absolute: "Aplikasi Desa Digital — Gratis untuk Desa Terverifikasi | Klandesa" },
   description:
-    "Surat online, data warga, APB Desa, dan Dana Desa dalam satu aplikasi. Coba Klandesa gratis 14 hari atau minta tim kami menghubungi Anda.",
+    "Surat online, data warga, APB Desa, dan Dana Desa dalam satu aplikasi. Gratis untuk desa terverifikasi. Daftar sendiri atau minta tim kami menghubungi Anda.",
   robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
 };
 
@@ -45,8 +45,8 @@ export default function DesaDigitalAdsPage() {
             Surat, data warga, dan keuangan desa dalam satu aplikasi
           </h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-teal-50">
-            Klandesa membantu perangkat desa mengurus administrasi harian lebih rapi. Coba gratis {ADS_PRICE.trialDays} hari
-            untuk desa Anda.
+            Klandesa membantu perangkat desa mengurus administrasi harian lebih rapi. Gratis untuk
+            desa terverifikasi.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <a href={`#${ADS_FORM_ID}`} className={btnPrimary}>
@@ -60,11 +60,11 @@ export default function DesaDigitalAdsPage() {
           <ul className="mt-8 flex flex-col gap-2 text-base text-teal-50 sm:flex-row sm:flex-wrap sm:gap-x-8">
             <li className="flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
-              Trial gratis {ADS_PRICE.trialDays} hari
+              Tanpa bayar di muka
             </li>
             <li className="flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
-              Harga transparan, tanpa paket bertingkat
+              Bayar hanya untuk layanan tambahan
             </li>
           </ul>
         </div>
@@ -101,17 +101,19 @@ export default function DesaDigitalAdsPage() {
           </h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <div className="rounded-2xl border-2 border-[#0f766e] bg-white p-6">
-              <p className="text-base text-gray-700">Biaya awal</p>
-              <p className="mt-1 text-4xl font-bold tabular-nums text-gray-900">{ADS_PRICE.setup}</p>
-              <p className="mt-2 text-base font-medium text-[#0f766e]">Sudah termasuk 12 bulan pertama</p>
+              <p className="text-base text-gray-700">Aplikasi inti</p>
+              <p className="mt-1 text-4xl font-bold tabular-nums text-gray-900">{ADS_PRICE.core}</p>
+              <p className="mt-2 text-base font-medium text-[#0f766e]">Untuk desa yang lolos verifikasi</p>
             </div>
             <div className="rounded-2xl border border-gray-200 bg-white p-6">
-              <p className="text-base text-gray-700">Mulai tahun ke-2</p>
-              <p className="mt-1 text-4xl font-bold tabular-nums text-gray-900">
-                {ADS_PRICE.monthly}
-                <span className="text-lg font-normal text-gray-700"> / bulan</span>
+              <p className="text-base text-gray-700">Layanan tambahan (opsional)</p>
+              <p className="mt-2 text-base text-gray-900">
+                Website Desa mulai <span className="font-bold tabular-nums">{ADS_PRICE.website}</span>
               </p>
-              <p className="mt-2 text-base text-gray-700">Semua fitur terbuka, tanpa paket bertingkat.</p>
+              <p className="mt-1 text-base text-gray-900">
+                Absensi GPS <span className="font-bold tabular-nums">{ADS_PRICE.gps}</span> / bulan
+              </p>
+              <p className="mt-2 text-base text-gray-700">Juga tambahan kapasitas absensi, arsip, dan kredit AI.</p>
             </div>
           </div>
         </div>
@@ -160,7 +162,7 @@ export default function DesaDigitalAdsPage() {
             <p className="text-base text-gray-700">
               Mau mencoba sendiri?{" "}
               <TrialButton className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-[#0f766e] underline underline-offset-2 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0d9488]/40">
-                Daftar trial gratis {ADS_PRICE.trialDays} hari
+                Daftar gratis
               </TrialButton>
             </p>
           </div>

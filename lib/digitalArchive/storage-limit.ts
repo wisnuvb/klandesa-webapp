@@ -4,6 +4,7 @@
  * dan add-on arsip yang MASIH aktif (berlangganan bulanan, lihat ARSIP_ADDON_MODULE_CODE).
  */
 import { addMonths } from "@/lib/billing/duration";
+import { FREE_ARSIP_GB, isFreePlan } from "@/lib/billing/free-plan";
 import {
   BILLING_CATALOG,
   arsipStorageLimitForDesaTierGb,
@@ -29,6 +30,7 @@ export function arsipGbForPlanCode(planCode: string | null | undefined): number 
 
 /** Kuota dasar paket desa (GB): yang sudah termasuk tanpa add-on. */
 export function arsipBaseGbForPlan(plan: string | null | undefined): number {
+  if (isFreePlan(plan)) return FREE_ARSIP_GB;
   return arsipStorageLimitForDesaTierGb(normalizeVillagePlanToDesaTier(plan));
 }
 

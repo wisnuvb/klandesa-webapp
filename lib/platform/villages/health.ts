@@ -132,18 +132,19 @@ export const checkSubscriptionEnding: Check = (i) => {
       id: "trial-ending",
       severity: "warning",
       title: "Masa uji coba hampir habis",
-      detail: `Trial berakhir dalam ${days} hari. Setelah itu desa masuk masa tenggang 7 hari (hanya baca).`,
-      hint: "Hubungi desa agar membeli paket sebelum trial habis, atau perpanjang trial secara manual bila ada alasan.",
+      detail: `Trial berakhir dalam ${days} hari. Setelah itu desa otomatis pindah ke paket gratis.`,
+      hint: "Tidak perlu tindakan, kecuali ingin memperpanjang uji coba secara manual.",
       count: days,
     };
   }
-  if (phase === "active" && days <= 7) {
+  // days 0 = sudah lewat (turun ke paket gratis), tidak perlu diingatkan.
+  if (phase === "active" && days > 0 && days <= 7) {
     return {
       id: "subscription-ending",
       severity: "info",
       title: "Langganan segera berakhir",
       detail: `Langganan berbayar berakhir dalam ${days} hari.`,
-      hint: "Ingatkan desa untuk memperpanjang melalui menu Tagihan.",
+      hint: "Ingatkan desa untuk memperpanjang lewat menu Tagihan; bila tidak, desa turun ke paket gratis.",
       count: days,
     };
   }
@@ -151,9 +152,9 @@ export const checkSubscriptionEnding: Check = (i) => {
     return {
       id: "in-grace",
       severity: "warning",
-      title: "Desa dalam masa tenggang (hanya baca)",
-      detail: `Trial sudah habis; desa hanya bisa membaca data${days != null ? ` selama ${days} hari lagi` : ""}.`,
-      hint: "Desa perlu membeli paket agar bisa menambah/mengubah data lagi.",
+      title: "Desa dalam mode hanya baca",
+      detail: `Desa hanya bisa membaca data${days != null ? ` selama ${days} hari lagi` : ""}, setelah itu pindah ke paket gratis.`,
+      hint: "Status ini diatur manual. Ubah langganan bila desa sudah boleh menulis lagi.",
       count: days,
     };
   }

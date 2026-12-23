@@ -2,7 +2,8 @@
  * Estimasi MRR/ARR (PERKIRAAN, bukan pembukuan). MURNI: menerima hitungan hasil agregat SQL, memakai harga dari katalog di kode
  * (lib/billing/catalog.ts, lengkap.ts, attendance/addons.ts) sehingga mengikuti perubahan harga otomatis.
  *
- * Rumus (setiap desa BERLANGGANAN AKTIF NYATA = status "active", belum lewat masa berlaku, desa aktif, DAN pernah punya tagihan paket lunas;
+ * Rumus (paket: desa status "active", belum lewat masa berlaku, desa aktif, DAN pernah punya tagihan paket lunas; add-on: cukup pernah
+ * membayar tagihan apa pun;
  * desa aktif tanpa tagihan lunas = diaktifkan manual/bawaan skema/migrasi, TIDAK dihitung, hanya dilaporkan jumlahnya):
  *  - Paket Lengkap tahun pertama (ada tagihan lunas biaya awal >= Rp3,5 jt dalam 12 bulan terakhir): biaya awal / 12
  *    (biaya awal sudah termasuk 12 bulan, jadi dinormalkan per bulan). Selain itu (perpanjangan): Rp100.000 per bulan.
@@ -15,6 +16,7 @@
  *    hanya dari desa berlangganan aktif nyata. Bersifat variabel (bergantung pemakaian), jadi tampil sebagai baris tersendiri.
  * Tidak dihitung: trial, masa tenggang, desa aktif tanpa tagihan paket lunas, diskon manual.
  */
+import { isFreePlan, opensAllModules } from "@/lib/billing/free-plan";
 import { BILLING_CATALOG } from "@/lib/billing/catalog";
 import { isLengkapPlan, LENGKAP_MONTHLY_FEE, LENGKAP_SETUP_FEE } from "@/lib/billing/lengkap";
 import { capacityAddonPrice, isCapacityAddonCode, ATTENDANCE_CAPACITY_MODULE_CODE } from "@/lib/attendance/addons";
@@ -45,7 +47,7 @@ export const MRR_ASSUMPTIONS: string[] = [
   `Paket Lengkap tahun pertama = biaya awal ${formatRupiah(LENGKAP_SETUP_FEE)} dibagi 12 bulan; perpanjangan = ${formatRupiah(LENGKAP_MONTHLY_FEE)} per bulan.`,
   "Paket lama = biaya tahunan dibagi 12. Add-on (arsip/storage, kapasitas absensi, GPS, modul, website) dihitung dari langganan add-on yang masih berlaku dengan harga katalog.",
   "Kredit AI dibeli sekali pakai, jadi dihitung sebagai rata-rata bulanan pembelian lunas 90 hari terakhir (total ÷ 3); angkanya naik-turun mengikuti pemakaian.",
-  "Hanya desa berlangganan aktif NYATA yang dihitung: status aktif, belum kedaluwarsa, dan pernah punya tagihan paket lunas. Trial, masa tenggang, dan desa yang diaktifkan manual tanpa tagihan tidak dihitung.",
+  "Paket desa hanya dihitung dari desa aktif yang pernah punya tagihan paket lunas. Add-on dihitung dari desa aktif (termasuk paket gratis) yang pernah membayar tagihan apa pun. Uji coba, masa tenggang, dan yang diaktifkan manual tanpa tagihan tidak dihitung.",
   "Diskon/harga khusus tidak terbaca (dipakai harga katalog).",
   "ARR = MRR × 12.",
 ];
@@ -71,7 +73,8 @@ export function computeMrr(input: MrrInput): MrrEstimate {
   let activeWithoutPaidInvoice = 0;
 
   for (const p of input.packages) {
-    if (!p.everPaid) {
+    // Paket gratis bukan pelanggan paket; add-on mereka dihitung di bawah (dari desa yang pernah membayar apa pun).
+    if (!p.everPaid || isFreePlan(p.plan)) {
       // Aktif tanpa tagihan paket lunas: bukan pelanggan nyata, tidak masuk MRR (hanya dilaporkan).
       activeWithoutPaidInvoice += p.count;
       continue;
@@ -92,7 +95,7 @@ export function computeMrr(input: MrrInput): MrrEstimate {
 
   for (const m of input.modules) {
     if (m.count <= 0) continue;
-    const lengkap = isLengkapPlan(m.villagePlan);
+    const lengkap = opensAllModules(m.villagePlan);
     if (m.moduleCode === ATTENDANCE_CAPACITY_MODULE_CODE) {
       if (m.planCode && isCapacityAddonCode(m.planCode)) {
         add(acc, "absensi_kapasitas", "Add-on kapasitas absensi (selisih dari tier paket)", m.count, capacityAddonPrice(m.villagePlan, m.planCode));

@@ -3,7 +3,7 @@ import { requirePlatformSession } from "@/app/api/admin/_auth";
 import { prisma } from "@/lib/prisma";
 import { requireStepUp } from "@/lib/platform/step-up";
 import { auditPlatform, auditPlatformStrict } from "@/lib/platform/audit";
-import { arsipStorageLimitForDesaTierGb } from "@/lib/billing/catalog";
+import { arsipBaseGbForPlan } from "@/lib/digitalArchive/storage-limit";
 import { getSubscriptionPhaseInfo } from "@/lib/subscription";
 import {
   computeExtend,
@@ -82,7 +82,7 @@ export async function POST(req: NextRequest, ctx: VillageRouteCtx) {
       subscriptionExpiry: v.expiry,
       ...(village.subscriptionDate ? {} : { subscriptionDate: now }),
       ...(v.plan !== village.subscriptionPlan
-        ? { storageLimit: nextStorageLimitGb(village.storageLimit, arsipStorageLimitForDesaTierGb(v.plan)) }
+        ? { storageLimit: nextStorageLimitGb(village.storageLimit, arsipBaseGbForPlan(v.plan)) }
         : {}),
     };
   } else {

@@ -1,5 +1,6 @@
 "use client";
 
+import { isFreePlan } from "@/lib/billing/free-plan";
 import { isLengkapPlan } from "@/lib/billing/lengkap";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Download, Filter, QrCode, Search } from "lucide-react";
@@ -172,7 +173,9 @@ export default function AbsensiClient() {
       : null;
   }, [capacity]);
 
-  const planLabel = isLengkapPlan(subscriptionPlan)
+  const planLabel = isFreePlan(subscriptionPlan)
+    ? "Paket Gratis"
+    : isLengkapPlan(subscriptionPlan)
     ? "Paket Lengkap"
     : subscriptionPlan
       ? subscriptionPlan.charAt(0).toUpperCase() + subscriptionPlan.slice(1)

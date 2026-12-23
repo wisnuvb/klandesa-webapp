@@ -10,7 +10,7 @@ import { productLabel } from "./invoices";
 export type AttentionSeverity = "urgent" | "warning" | "info";
 export type AttentionEntry = { label: string; detail: string; href: string };
 export type AttentionItem = {
-  key: "expiring_7d" | "trial_ending_3d" | "pending_invoices" | "partner_applications" | "disbursements_waiting";
+  key: "village_verifications" | "expiring_7d" | "trial_ending_3d" | "pending_invoices" | "partner_applications" | "disbursements_waiting";
   severity: AttentionSeverity;
   title: string;
   count: number;
@@ -25,6 +25,8 @@ export type AttentionRaw = {
   pendingOld: { total: number; amount: number; sample: Array<{ villageId: number; villageName: string; invoiceNumber: string; productType: string; amount: number; createdAt: Date }> };
   applicationsNew: number;
   disbursementsWaiting: { count: number; amount: number };
+  /** Pengajuan verifikasi desa yang menunggu; `oldest` = waktu pengajuan paling lama. */
+  verificationsPending?: { total: number; oldest: Date | null };
 };
 
 export const ATTENTION_SAMPLE = 5;
@@ -35,17 +37,25 @@ export const EXPIRING_DAYS = 7;
 /** Hanya item yang punya pekerjaan (count > 0) yang dikembalikan; urut dari paling mendesak. */
 export function buildAttention(raw: AttentionRaw, now: Date): AttentionItem[] {
   const items: AttentionItem[] = [];
+  const verif = raw.verificationsPending;
+  if (verif && verif.total > 0) {
+    const days = verif.oldest ? Math.floor((now.getTime() - verif.oldest.getTime()) / DAY_MS) : 0;
+    items.push({
+      key: "village_verifications", severity: "urgent", title: "Verifikasi desa menunggu", count: verif.total,
+      hint: days > 0 ? `Yang paling lama sudah menunggu ${days} hari.` : "Desa menunggu dokumennya ditinjau.", href: "/admin/verifikasi", entries: [],
+    });
+  }
   if (raw.expiring7d.total > 0) {
     items.push({
       key: "expiring_7d", severity: "urgent", title: "Langganan segera berakhir", count: raw.expiring7d.total,
-      hint: `Desa berlangganan yang habis dalam ${EXPIRING_DAYS} hari. Hubungi sebelum akses terkunci.`, href: "/admin/desa",
+      hint: `Desa berlangganan yang habis dalam ${EXPIRING_DAYS} hari. Hubungi sebelum desa turun ke paket gratis.`, href: "/admin/desa",
       entries: raw.expiring7d.sample.map((v) => ({ label: v.name, detail: `Berakhir ${formatDaysLeft(daysUntil(v.expiry, now))}`, href: `/admin/desa/${v.id}` })),
     });
   }
   if (raw.trialEnding3d.total > 0) {
     items.push({
       key: "trial_ending_3d", severity: "urgent", title: "Trial berakhir ≤ 3 hari", count: raw.trialEnding3d.total,
-      hint: "Kesempatan terakhir mengarahkan desa trial ke pembayaran.", href: "/admin/desa",
+      hint: "Setelah uji coba, desa otomatis pindah ke paket gratis.", href: "/admin/desa",
       entries: raw.trialEnding3d.sample.map((v) => ({ label: v.name, detail: `Trial berakhir ${formatDaysLeft(daysUntil(v.expiry, now))}`, href: `/admin/desa/${v.id}` })),
     });
   }
@@ -84,7 +94,7 @@ export async function fetchAttentionRaw(now: Date): Promise<AttentionRaw> {
   const trialWhere = { isActive: true, subscriptionStatus: "trial", subscriptionExpiry: { gt: now, lte: in3 } } satisfies Prisma.VillageWhereInput;
   const pendingWhere: Prisma.BillingInvoiceWhereInput = { AND: [invoiceStatusWhere("pending", now), { createdAt: { lt: oldCut } }] };
 
-  const [expTotal, expSample, trialTotal, trialSample, pendAgg, pendSample, applicationsNew, disb] = await Promise.all([
+  const [expTotal, expSample, trialTotal, trialSample, pendAgg, pendSample, applicationsNew, disb, verif] = await Promise.all([
     prisma.village.count({ where: expWhere }),
     prisma.village.findMany({ where: expWhere, orderBy: { subscriptionExpiry: "asc" }, take: ATTENTION_SAMPLE, select: { id: true, name: true, subscriptionExpiry: true } }),
     prisma.village.count({ where: trialWhere }),
@@ -96,6 +106,7 @@ export async function fetchAttentionRaw(now: Date): Promise<AttentionRaw> {
     }),
     prisma.partnerApplication.count({ where: { status: "NEW" } }),
     prisma.partnerDisbursement.aggregate({ where: { status: { in: ["pending", "processing"] } }, _sum: { amount: true }, _count: { _all: true } }),
+    prisma.villageVerification.aggregate({ where: { status: "PENDING" }, _count: { _all: true }, _min: { createdAt: true } }),
   ]);
 
   return {
@@ -107,6 +118,7 @@ export async function fetchAttentionRaw(now: Date): Promise<AttentionRaw> {
     },
     applicationsNew,
     disbursementsWaiting: { count: disb._count._all, amount: toNum(disb._sum.amount) },
+    verificationsPending: { total: verif._count._all, oldest: verif._min.createdAt },
   };
 }
 

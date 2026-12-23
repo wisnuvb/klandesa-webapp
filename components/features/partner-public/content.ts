@@ -13,7 +13,7 @@ export const desaValuePoints = [
   },
   {
     title: "Fitur akses awal sudah termasuk",
-    body: "SDGs lanjutan dan Asisten AI sudah termasuk Paket Lengkap. Keduanya masih berlabel akses awal dan disempurnakan bersama desa pengguna dengan pendampingan tim Klandesa.",
+    body: "SDGs lanjutan dan Asisten AI sudah termasuk Paket Gratis. Keduanya masih berlabel akses awal dan disempurnakan bersama desa pengguna dengan pendampingan tim Klandesa.",
   },
 ] as const;
 

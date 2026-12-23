@@ -2,6 +2,7 @@
  * Wizard "Tambah Keluarga" sisi server: pemeriksaan (tanpa menulis) dan penyimpanan atomik satu keluarga.
  * Satu transaksi: semua anggota (dan catatan mutasi Lahir/Datang bila Kependudukan v2 aktif) tersimpan, atau tidak ada sama sekali.
  */
+import { residentCapacityError } from "@/lib/village-verification/gate";
 import { Prisma, type PrismaClient } from "@prisma/client";
 import { emitWebhookEvent } from "../webhooks/deliver";
 import {
@@ -85,6 +86,8 @@ export async function createFamily(
   if (check.blocking) return { ok: false, status: 422, error: "Data keluarga belum lengkap atau bermasalah.", issues: check.issues };
 
   const { input } = check;
+  const capacity = await residentCapacityError(prisma, villageId, input.members.length);
+  if (capacity) return { ok: false, status: 403, error: capacity };
   const v2 = isKependudukanV2(args.village.settings);
   const kk = normalizeKk(input.header.kk) as string;
   const arrival = input.header.arrival.enabled ? input.header.arrival.date : "";

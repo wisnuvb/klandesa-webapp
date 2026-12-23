@@ -215,23 +215,20 @@ async function prepareCheckoutLineItems(
       // Pernah membayar Paket Lengkap (walau sudah habis) = perpanjangan, tanpa biaya awal lagi.
       // Dasarnya invoice lunas, bukan plan/expiry: desa trial juga berpaket "lengkap" dan punya expiry.
       const wasLengkap = await hasPurchasedLengkap(village.id);
+      if (!wasLengkap) {
+        throw new Error("Paket Lengkap tidak lagi dijual: semua modulnya sudah gratis di Paket Gratis.");
+      }
       const meta = input.metadata && typeof input.metadata === "object" && !Array.isArray(input.metadata) ? (input.metadata as Record<string, unknown>) : null;
       for (const li of lengkapLineItems({ isRenewal: wasLengkap, months: meta?.months })) lineItems.push(li);
       const total = lineItems.reduce((sum, li) => sum + li.totalAmount, 0);
       return { lineItems, amount: normalizeMoney(total) };
     }
 
+    // Paket lama hanya bisa diperpanjang oleh pemiliknya yang masih aktif; tidak dijual baru (tanpa biaya awal lagi).
     const isRenewal =
       hasActive && String(village.subscriptionPlan ?? "").toLowerCase() === tier;
-
     if (!isRenewal) {
-      lineItems.push({
-        name: `Paket Desa ${tierInfo.name} (Biaya Awal)`,
-        quantity: 1,
-        unitAmount: tierInfo.setupFee,
-        totalAmount: tierInfo.setupFee,
-        metadata: { kind: "setup_fee", tier },
-      });
+      throw new Error("Paket desa lama tidak lagi dijual: modul kerja sudah gratis di Paket Gratis.");
     }
 
     lineItems.push({

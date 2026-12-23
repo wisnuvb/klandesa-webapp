@@ -5,7 +5,7 @@ import { ArrowRight, Bot, Globe, HardDrive, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { BILLING_CATALOG, formatIdr } from "@/lib/billing/catalog";
-import { isLengkapPlan } from "@/lib/billing/lengkap";
+import { opensAllModules } from "@/lib/billing/free-plan";
 import { AI_CREDIT_PACKAGES } from "@/lib/ai/credit-packages";
 import { arsipBaseGbForPlan } from "@/lib/digitalArchive/storage-limit";
 import type { BillingStatusResponse } from "../_lib/types";
@@ -29,7 +29,7 @@ function formatDate(iso: string): string {
 
 /** Kapasitas & layanan tambahan berbayar: hanya yang berbiaya dan terukur. Harga dari katalog yang sama dengan /harga. */
 export function ExtrasCard({ plan, arsipAddon, onActivate, checkoutLoading }: ExtrasCardProps) {
-  const lengkap = isLengkapPlan(plan);
+  const allIncluded = opensAllModules(plan);
   const baseGb = arsipBaseGbForPlan(plan);
   const tiers = ARSIP_TIERS.filter(([, t]) => t.storageGb > baseGb).sort((a, b) => a[1].storageGb - b[1].storageGb);
 
@@ -59,8 +59,8 @@ export function ExtrasCard({ plan, arsipAddon, onActivate, checkoutLoading }: Ex
       <CardHeader>
         <CardTitle>Kapasitas & layanan tambahan</CardTitle>
         <CardDescription>
-          {lengkap
-            ? "Semua fitur sudah termasuk di Paket Lengkap. Yang berbayar hanya tambahan berikut, dan semuanya opsional."
+          {allIncluded
+            ? "Semua modul kerja sudah termasuk. Yang berbayar hanya tambahan berikut, dan semuanya opsional."
             : "Tambahan opsional untuk kebutuhan desa Anda."}
         </CardDescription>
       </CardHeader>

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   getSubscriptionDaysRemaining,
   getSubscriptionPhaseInfo,
+  isVillagePaidSubscriptionActive,
   isVillageSubscriptionReadable,
   isVillageSubscriptionWritable,
   resolveSubscriptionPhase,
@@ -22,23 +23,36 @@ describe("subscription phase machine", () => {
     assert.equal(isVillageSubscriptionWritable(village, now), true);
   });
 
-  it("trial expired → grace phase", () => {
+  it("trial habis → paket gratis (tetap bisa menulis)", () => {
     const village = {
       subscriptionStatus: "trial",
       subscriptionExpiry: new Date(now - 1),
     };
-    assert.equal(resolveSubscriptionPhase(village, now), "grace");
+    assert.equal(resolveSubscriptionPhase(village, now), "active");
     assert.equal(isVillageSubscriptionReadable(village, now), true);
-    assert.equal(isVillageSubscriptionWritable(village, now), false);
+    assert.equal(isVillageSubscriptionWritable(village, now), true);
+    assert.equal(isVillagePaidSubscriptionActive(village, now), false);
   });
 
-  it("grace expired → inactive", () => {
+  it("tenggang habis dan langganan berbayar habis → paket gratis", () => {
     const village = {
       subscriptionStatus: "grace",
       subscriptionExpiry: new Date(now - 1),
     };
-    assert.equal(resolveSubscriptionPhase(village, now), "inactive");
-    assert.equal(isVillageSubscriptionReadable(village, now), false);
+    assert.equal(resolveSubscriptionPhase(village, now), "active");
+    assert.equal(resolveSubscriptionPhase({ subscriptionStatus: "active", subscriptionExpiry: new Date(now - 1) }, now), "active");
+  });
+
+  it("dibatalkan atau dimatikan admin tetap terkunci", () => {
+    for (const subscriptionStatus of ["cancelled", "inactive"]) {
+      assert.equal(resolveSubscriptionPhase({ subscriptionStatus, subscriptionExpiry: null }, now), "inactive");
+    }
+  });
+
+  it("paket gratis: aktif tanpa masa berlaku, tidak dihitung berbayar", () => {
+    const village = { subscriptionPlan: "gratis", subscriptionStatus: "active", subscriptionExpiry: null };
+    assert.equal(isVillageSubscriptionWritable(village, now), true);
+    assert.equal(isVillagePaidSubscriptionActive(village, now), false);
   });
 
   it("active paid → readable & writable", () => {

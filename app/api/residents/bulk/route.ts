@@ -1,6 +1,7 @@
 import { requireVillageApiContext } from "@/lib/api-village-context";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { gateVerifiedVillage } from "@/lib/village-verification/gate";
 import { auditWeb } from "@/lib/audit/web-audit";
 import type { Prisma } from "@prisma/client";
 import { recordLegacyMutations, runKependudukanSync, syncResidents } from "@/lib/kependudukan/sync";
@@ -47,6 +48,8 @@ export async function POST(req: NextRequest) {
     if (!isVillageSubscriptionActive(village)) {
       return subscriptionBlockedResponse(village);
     }
+    const unverified = gateVerifiedVillage(village, "Impor data warga");
+    if (unverified) return unverified;
 
     const body = await req.json();
     const mode: ImportMode = MODES.includes(body?.mode) ? body.mode : "skip";

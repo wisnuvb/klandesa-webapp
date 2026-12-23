@@ -5,6 +5,7 @@ export const ONBOARDING_FLOW_PATHS = [
   "/data-perangkat",
   "/data-warga",
   "/layanan-surat",
+  "/verifikasi-desa",
 ] as const;
 
 export function isOnboardingFlowPath(pathname: string): boolean {

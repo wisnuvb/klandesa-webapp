@@ -71,16 +71,19 @@ describe("masa berlaku", () => {
 });
 
 describe("paket yang tampil di halaman Tagihan", () => {
-  it("desa baru/trial/habis hanya melihat Paket Lengkap", () => {
-    assert.deepEqual(visibleDesaTiers({ plan: "profesional", paid: false }), ["lengkap"]);
-    assert.deepEqual(visibleDesaTiers({ plan: null, paid: false }), ["lengkap"]);
-    assert.deepEqual(visibleDesaTiers({ plan: "starter", paid: false }), ["lengkap"]);
+  it("desa baru/gratis tidak ditawari paket apa pun", () => {
+    assert.deepEqual(visibleDesaTiers({ plan: "gratis", paid: false }), []);
+    assert.deepEqual(visibleDesaTiers({ plan: null, paid: false }), []);
+    assert.deepEqual(visibleDesaTiers({ plan: "starter", paid: false }), []);
+  });
+  it("pembeli Paket Lengkap yang masanya habis tetap bisa memperpanjang", () => {
+    assert.deepEqual(visibleDesaTiers({ plan: "gratis", paid: false, hasPurchasedLengkap: true }), ["lengkap"]);
   });
   it("desa lama yang masih berbayar hanya melihat paketnya sendiri", () => {
     assert.deepEqual(visibleDesaTiers({ plan: "starter", paid: true }), ["starter"]);
     assert.deepEqual(visibleDesaTiers({ plan: "enterprise", paid: true }), ["enterprise"]);
   });
-  it("desa Paket Lengkap berbayar melihat Paket Lengkap", () => assert.deepEqual(visibleDesaTiers({ plan: "lengkap", paid: true }), ["lengkap"]));
+  it("desa Paket Lengkap berbayar melihat Paket Lengkap", () => assert.deepEqual(visibleDesaTiers({ plan: "lengkap", paid: true, hasPurchasedLengkap: true }), ["lengkap"]));
   it("pengenal paket lama", () => {
     assert.equal(isLegacyTier("Starter"), true);
     assert.equal(isLegacyTier("lengkap"), false);

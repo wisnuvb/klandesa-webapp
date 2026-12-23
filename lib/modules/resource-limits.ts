@@ -1,5 +1,5 @@
 import type { DesaPackageTier } from "@/lib/billing/catalog";
-import { isLengkapPlan } from "@/lib/billing/lengkap";
+import { opensAllModules } from "@/lib/billing/free-plan";
 
 export type ResourceLimitResponse = {
   error: "RESOURCE_LIMIT_REACHED";
@@ -37,7 +37,7 @@ function isUnlimited(
 ): boolean {
   if (hasAddon) return true;
   // Paket Lengkap: semua fitur terbuka penuh (keputusan 2026-10-29), tanpa batas pemakaian.
-  if (isLengkapPlan(tier)) return true;
+  if (opensAllModules(tier)) return true;
   // During trial, treat as profesional
   const resolvedTier =
     String(status ?? "").toLowerCase() === "trial"

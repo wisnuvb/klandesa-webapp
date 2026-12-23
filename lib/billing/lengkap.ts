@@ -100,11 +100,11 @@ export function lengkapNextExpiry(opts: { now: Date; currentExpiry: Date | null;
 }
 
 /**
- * Paket yang boleh dibeli/diperpanjang di halaman Tagihan.
- * Desa lama yang masih berbayar hanya melihat paketnya sendiri; selain itu (baru, trial, habis) hanya Paket Lengkap.
+ * Paket yang boleh diperpanjang di halaman Tagihan. Sejak model gratis (2026-12-23) paket desa tidak dijual lagi ke desa
+ * baru: yang tampil hanya milik desa lama yang masih berbayar, atau Paket Lengkap bagi yang pernah membelinya.
  */
-export function visibleDesaTiers(opts: { plan: string | null | undefined; paid: boolean }): string[] {
+export function visibleDesaTiers(opts: { plan: string | null | undefined; paid: boolean; hasPurchasedLengkap?: boolean }): string[] {
   const plan = String(opts.plan ?? "").toLowerCase();
   if (opts.paid && isLegacyTier(plan)) return [plan];
-  return [LENGKAP_TIER];
+  return opts.hasPurchasedLengkap ? [LENGKAP_TIER] : [];
 }

@@ -1,14 +1,15 @@
 import { addMonths } from "@/lib/billing/duration";
 import { LENGKAP_TIER, isLegacyTier } from "@/lib/billing/lengkap";
+import { FREE_PLAN } from "@/lib/billing/free-plan";
 
 /**
  * Aturan mutasi langganan desa oleh super admin (murni, tanpa DB). Selaras dengan aturan nyata di lib/subscription.ts
- * (fase trial/grace/active/inactive) dan lib/billing/service.ts (paket desa = starter|profesional|enterprise|lengkap,
+ * (fase trial/grace/active/inactive) dan lib/billing/service.ts (paket desa = gratis|starter|profesional|enterprise|lengkap,
  * status huruf kecil). Perpanjangan manual TIDAK melewati tagihan, sehingga tidak ada komisi mitra
  * (komisi hanya dari `accrueSubscriptionCommissionInTx` saat tagihan lunas dan `accrueClosingCommissionInTx` saat tautan mitra baru).
  */
 
-export const VILLAGE_PLANS = ["starter", "profesional", "enterprise", LENGKAP_TIER] as const;
+export const VILLAGE_PLANS = [FREE_PLAN, "starter", "profesional", "enterprise", LENGKAP_TIER] as const;
 export type VillagePlan = (typeof VILLAGE_PLANS)[number];
 
 export const VILLAGE_SUBSCRIPTION_STATUSES = ["active", "trial", "grace", "inactive", "cancelled"] as const;
@@ -123,6 +124,7 @@ export function nextStorageLimitGb(currentGb: number, tierDefaultGb: number): nu
 }
 
 export function planLabel(plan: string): string {
+  if (plan === FREE_PLAN) return "Gratis";
   if (plan === LENGKAP_TIER) return "Lengkap";
   if (isLegacyTier(plan)) return plan.charAt(0).toUpperCase() + plan.slice(1);
   return plan;

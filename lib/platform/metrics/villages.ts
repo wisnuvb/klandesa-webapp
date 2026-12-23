@@ -29,6 +29,8 @@ export type VillageStats = {
 };
 
 const paidPackageExists = Prisma.sql`EXISTS (SELECT 1 FROM billing_invoices i WHERE i.villageId = v.id AND i.status = 'paid' AND i.productType = 'desa_package')`;
+/** Model gratis: "berbayar" = pernah membayar apa pun (paket lama maupun add-on). */
+const paidAnyExists = Prisma.sql`EXISTS (SELECT 1 FROM billing_invoices i WHERE i.villageId = v.id AND i.status = 'paid')`;
 
 export async function statusCounts(now: Date): Promise<{ total: number; byStatus: Record<VillageStatusClass, number> }> {
   const graceCut = new Date(now.getTime() - GRACE_DAYS_FOR_METRICS * DAY_MS);
@@ -69,7 +71,7 @@ async function growthSeries(now: Date): Promise<VillageGrowthPoint[]> {
   const to = buckets[buckets.length - 1].end;
   const rows = await prisma.$queryRaw<Array<{ k: string; n: bigint; conv: Prisma.Decimal | bigint | null }>>(Prisma.sql`
     SELECT DATE_FORMAT(DATE_ADD(v.createdAt, INTERVAL ${WIB_OFFSET_HOURS} HOUR), '%Y-%m') AS k, COUNT(*) AS n,
-      SUM(CASE WHEN ${paidPackageExists} THEN 1 ELSE 0 END) AS conv
+      SUM(CASE WHEN ${paidAnyExists} THEN 1 ELSE 0 END) AS conv
     FROM villages v WHERE v.createdAt >= ${from} AND v.createdAt < ${to} GROUP BY k`);
   const map = new Map(rows.map((r) => [String(r.k), { registered: toNum(r.n), converted: toNum(r.conv) }]));
   return buckets.map((b) => ({ key: b.key, label: b.label, registered: map.get(b.key)?.registered ?? 0, converted: map.get(b.key)?.converted ?? 0 }));
@@ -80,7 +82,7 @@ async function conversion(now: Date) {
   const from = new Date(now.getTime() - windowDays * DAY_MS);
   const trialEnded = new Date(now.getTime() - TRIAL_DAYS * DAY_MS);
   const [row] = await prisma.$queryRaw<Array<{ n: bigint; conv: Prisma.Decimal | bigint | null }>>(Prisma.sql`
-    SELECT COUNT(*) AS n, SUM(CASE WHEN ${paidPackageExists} THEN 1 ELSE 0 END) AS conv
+    SELECT COUNT(*) AS n, SUM(CASE WHEN ${paidAnyExists} THEN 1 ELSE 0 END) AS conv
     FROM villages v WHERE v.createdAt >= ${from} AND v.createdAt <= ${trialEnded}`);
   const eligible = toNum(row?.n);
   const converted = toNum(row?.conv);
@@ -128,8 +130,8 @@ export async function mrrEstimate(now: Date): Promise<MrrEstimate> {
   const lengkapSetup = BILLING_CATALOG.desa_package.tiers.lengkap.setupFee;
   const websiteSetup = BILLING_CATALOG.website_custom.setupFee;
   const aliveActive = Prisma.sql`v.isActive = 1 AND LOWER(v.subscriptionStatus) = 'active' AND (v.subscriptionExpiry IS NULL OR v.subscriptionExpiry > ${now})`;
-  // Pelanggan NYATA: aktif + pernah punya tagihan paket lunas. Add-on/GPS/kredit AI hanya dihitung dari desa ini.
-  const aliveActivePaid = Prisma.sql`${aliveActive} AND ${paidPackageExists}`;
+  // Add-on/GPS/kredit AI dihitung dari desa aktif yang pernah membayar (termasuk paket gratis).
+  const aliveActivePaid = Prisma.sql`${aliveActive} AND ${paidAnyExists}`;
   const aiFrom = new Date(now.getTime() - 90 * DAY_MS);
 
   const [pkgRows, modRows, gpsRows, aiRows] = await Promise.all([

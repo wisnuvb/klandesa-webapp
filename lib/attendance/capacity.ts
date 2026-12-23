@@ -2,7 +2,7 @@
  * Kapasitas absensi per paket desa. Murni (tanpa DB) agar dipakai bersama oleh route web, route seluler, dan tes.
  * Paket Lengkap: 10 perangkat desa dengan riwayat 30 hari (keputusan pemilik 2026-10-29, tercantum di /harga).
  */
-import { isLengkapPlan } from "@/lib/billing/lengkap";
+import { opensAllModules } from "@/lib/billing/free-plan";
 
 export type AttendanceTier =
   | "FREE"
@@ -39,11 +39,11 @@ export function maxHistoryDaysForTier(tier: AttendanceTier): number {
 }
 
 /**
- * Batas absen dipaksakan di check-in hanya untuk Paket Lengkap (janji baru di /harga).
+ * Batas absen dipaksakan di check-in untuk paket gratis (kapasitas lebih besar = berbayar) dan Paket Lengkap.
  * Desa paket lama tetap seperti sebelumnya: batas hanya memotong daftar di tabel web.
  */
 export function attendanceCapacityEnforced(plan: string | null | undefined): boolean {
-  return isLengkapPlan(plan);
+  return opensAllModules(plan);
 }
 
 export function staffLimitForPlan(plan: string | null | undefined): number {

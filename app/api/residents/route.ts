@@ -6,6 +6,8 @@ import { pickSummary } from "@/lib/audit/diff";
 import type { Prisma } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { residentCapacityError } from "@/lib/village-verification/gate";
+import { VERIFICATION_PATH, VILLAGE_UNVERIFIED_CODE } from "@/lib/village-verification/status";
 import { runKependudukanSync, syncResidents } from "@/lib/kependudukan/sync";
 import {
   getEducationLevel,
@@ -103,6 +105,11 @@ export async function POST(req: NextRequest) {
       isAlive: String(body.is_live ?? "Y") === "Y",
       ...extra.data,
     };
+
+    const capacity = await residentCapacityError(prisma, village.id);
+    if (capacity) {
+      return NextResponse.json({ error: capacity, code: VILLAGE_UNVERIFIED_CODE, verificationUrl: VERIFICATION_PATH }, { status: 403 });
+    }
 
     // Mendaftarkan warga TIDAK membuat akun login. Dulu `email`+`password` dari body membuat `User` (role "citizen", sandi
     // tanpa validasi) yang lolos sebagai staf dan tak tampak di daftar akun admin; akun login dibuat lewat Data Perangkat

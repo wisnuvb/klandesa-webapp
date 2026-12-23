@@ -2,8 +2,8 @@ import "@/env";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/auth";
-import { arsipStorageLimitForDesaTierGb } from "@/lib/billing/catalog";
-import { DEFAULT_AI_CREDITS } from "@/lib/ai/credits";
+import { freePlanData } from "@/lib/billing/free-plan";
+import { emailConfirmUrl } from "@/lib/village-verification/email-token";
 import { normalizeReferralCode, trackReferralEvent } from "@/lib/referrals/tracking";
 import { requireTurnstile } from "@/lib/turnstile";
 import { sendTransactional } from "@/lib/email/send";
@@ -12,7 +12,6 @@ import { getAppOrigin } from "@/lib/email/app-origin";
 import { isEmailTakenAnywhere, normalizeAccountEmail, validateNewPassword } from "@/lib/rbac/accounts";
 import { checkRateLimitDb, limiterKey } from "@/lib/mobile/rate-limit";
 import { clientIpOf } from "@/lib/rbac/client-ip";
-import { TRIAL_DAYS } from "@/lib/subscription";
 import { notifyOwnerVillageRegistered } from "@/lib/notifications/owner-notify";
 
 function slugifyVillageCode(input: string): string {
@@ -133,10 +132,6 @@ export async function POST(req: NextRequest) {
     const address = `Desa ${namaDesa}, Kecamatan ${namaKecamatan}, Kabupaten ${namaKabupaten}, Provinsi ${provinsi}`;
 
     const passwordHash = await hashPassword(password);
-    const trialStart = new Date();
-    const trialExpiry = new Date(
-      trialStart.getTime() + TRIAL_DAYS * 24 * 60 * 60 * 1000,
-    );
 
     const created = await prisma.$transaction(async (tx) => {
       const village = await tx.village.create({
@@ -149,12 +144,10 @@ export async function POST(req: NextRequest) {
           address,
           phone: nomorTelepon || null,
           email: emailDesa,
-          // Trial = Paket Lengkap (yang dijual), bukan tier lebih tinggi.
-          subscriptionPlan: "lengkap",
-          subscriptionStatus: "trial",
-          subscriptionDate: trialStart,
-          subscriptionExpiry: trialExpiry,
-          storageLimit: arsipStorageLimitForDesaTierGb("lengkap"),
+          // Gratis tanpa masa berlaku; "mode coba" sampai dokumen perwakilan desa disetujui (lib/village-verification).
+          ...freePlanData(),
+          subscriptionDate: new Date(),
+          verificationStatus: "UNVERIFIED",
         },
         select: { id: true, code: true, name: true },
       });
@@ -168,7 +161,8 @@ export async function POST(req: NextRequest) {
           phone: nomorTelepon || null,
           role: "admin",
           isActive: true,
-          aiCredits: DEFAULT_AI_CREDITS,
+          // Kredit AI diberikan sekali per desa saat verifikasi disetujui.
+          aiCredits: 0,
         },
         select: { id: true, email: true },
       });
@@ -198,7 +192,7 @@ export async function POST(req: NextRequest) {
       return { village, user };
     });
 
-    // Pemberitahuan ke pemilik platform: desa baru mendaftar trial. Tidak menahan respons dan tidak memengaruhi hasil bila gagal.
+    // Pemberitahuan ke pemilik platform: desa baru mendaftar. Tidak menahan respons dan tidak memengaruhi hasil bila gagal.
     void notifyOwnerVillageRegistered({
       villageName: created.village.name,
       villageCode: created.village.code,
@@ -209,9 +203,7 @@ export async function POST(req: NextRequest) {
       email: emailDesa,
       phone: nomorTelepon || null,
       referralCode: referralCode || null,
-      trialDays: TRIAL_DAYS,
-      trialExpiry,
-      registeredAt: trialStart,
+      registeredAt: new Date(),
     });
 
     // Email sambutan: satu kali per pendaftaran (email wajib unik), tidak menahan respons, tidak memengaruhi hasil bila gagal.
@@ -229,9 +221,7 @@ export async function POST(req: NextRequest) {
           content: welcomeEmail({
             name: namaKepala,
             villageName: created.village.name,
-            trialDays: TRIAL_DAYS,
-            loginUrl: `${getAppOrigin()}/auth/signin`,
-            onboardingUrl: `${getAppOrigin()}/onboarding`,
+            confirmUrl: emailConfirmUrl(getAppOrigin(), created.user.id, welcomeTo),
           }),
         });
       })().catch(() => undefined);
@@ -242,7 +232,7 @@ export async function POST(req: NextRequest) {
         ok: true,
         village: created.village,
         user: created.user,
-        next: { loginUrl: "/auth/signin", onboardingUrl: "/onboarding", billingUrl: "/billing" },
+        next: { loginUrl: "/auth/signin", onboardingUrl: "/onboarding", verificationUrl: "/verifikasi-desa" },
       },
       { status: 201 }
     );

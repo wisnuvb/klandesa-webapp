@@ -1,3 +1,4 @@
+import { gateVerifiedVillage } from "@/lib/village-verification/gate";
 import { clientIpOf } from "@/lib/rbac/client-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -33,7 +34,7 @@ async function loadContext(req: NextRequest) {
       response: NextResponse.json({ error: "Website belum aktif" }, { status: 404 }),
     } as const;
   }
-  return { sub } as const;
+  return { sub, village } as const;
 }
 
 /** Terbitkan draf ke situs publik; versi live sebelumnya masuk riwayat. */
@@ -48,6 +49,8 @@ export async function POST(req: NextRequest) {
     }
     const ctx = await loadContext(req);
     if ("response" in ctx) return ctx.response;
+    const unverified = gateVerifiedVillage(ctx.village, "Menerbitkan website desa");
+    if (unverified) return unverified;
 
     const result = publishDraft(ctx.sub.customization, {
       now: new Date(),

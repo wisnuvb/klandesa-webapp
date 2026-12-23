@@ -2,8 +2,9 @@
 
 import { ContactModal } from "@/components/features/ContactModal";
 import { RegistrationModal } from "@/components/features/RegistrationModal";
+import { PlanComparison } from "@/components/features/marketing/PlanComparison";
+import { FREE_CTA, FREE_HEADLINE, FREE_LIMITS, PAID_FROM, PAID_ONLY_LINE, VERIFICATION_SUMMARY } from "@/lib/marketing/offer";
 import { BILLING_CATALOG, formatIdr } from "@/lib/billing/catalog";
-import { AI_CREDIT_PACKAGES, AI_FREE_CREDITS } from "@/lib/ai/credit-packages";
 import { HARGA_FAQS as faqs } from "@/lib/marketing/harga-faqs";
 import {
   Dialog,
@@ -31,10 +32,7 @@ import {
 } from "lucide-react";
 import React from "react";
 
-const LENGKAP = BILLING_CATALOG.desa_package.tiers.lengkap;
 const ARSIP = BILLING_CATALOG.arsip.tiers;
-const INCLUDED_STORAGE_GB = ARSIP.starter.storageGb;
-const FIRST_AI_PACKAGE = AI_CREDIT_PACKAGES[0];
 
 /** Poin terpenting yang tampil di kartu harga; daftar lengkap ada di modal (includedGroups). */
 const highlights = [
@@ -100,14 +98,16 @@ const includedGroups = [
   {
     title: "Operasional & pendampingan",
     items: [
-      "Absensi perangkat desa (QR): hingga 10 perangkat, riwayat 30 hari",
-      `Arsip digital dengan kuota ${INCLUDED_STORAGE_GB} GB`,
+      `Absensi perangkat desa (QR): ${FREE_LIMITS.attendanceStaff} perangkat, riwayat ${FREE_LIMITS.attendanceHistoryDays} hari`,
+      `Arsip digital dengan kuota ${FREE_LIMITS.arsipGb} GB`,
+      `${FREE_LIMITS.aiCredits.toLocaleString("id-ID")} kredit awal Asisten Desa AI per desa`,
+      "Ekspor data desa kapan saja",
       "Pelatihan daring, panduan mandiri, dan dukungan email & chat (jam kerja)",
     ],
   },
 ];
 
-const storageTiers = [ARSIP.professional, ARSIP.business, ARSIP.enterprise, ARSIP.promax];
+const storageTiers = [ARSIP.starter, ARSIP.professional, ARSIP.business, ARSIP.enterprise, ARSIP.promax];
 
 
 export default function PricingPage() {
@@ -135,13 +135,13 @@ export default function PricingPage() {
           <div className="text-center mb-16">
             <div className="inline-flex items-center gap-2 bg-[#0d9488]/10 backdrop-blur-sm px-4 py-2 rounded-full mb-6 border border-[#0d9488]/20">
               <Building2 className="w-4 h-4 text-[#0d9488]" aria-hidden="true" />
-              <span className="text-sm text-[#0d9488]">Satu Paket, Semua Fitur</span>
+              <span className="text-sm text-[#0d9488]">{PAID_ONLY_LINE}</span>
             </div>
 
             <h1 className="text-4xl md:text-5xl lg:text-6xl text-gray-900 mb-6 leading-tight text-balance">
-              Satu{" "}
+              Gratis untuk{" "}
               <span className="relative inline-block">
-                Paket Lengkap
+                desa terverifikasi
                 <svg
                   className="absolute -bottom-2 left-0 w-full"
                   height="12"
@@ -156,21 +156,20 @@ export default function PricingPage() {
                     strokeLinecap="round"
                   />
                 </svg>
-              </span>{" "}
-              untuk Desa Anda
+              </span>
             </h1>
 
             <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
-              {formatIdr(LENGKAP.setupFee)} di awal, sudah termasuk tahun pertama.
-              Mulai tahun ke-2 hanya {formatIdr(LENGKAP.monthlyFee)} per bulan.
-              Semua fitur terbuka, tanpa paket bertingkat.
+              Data warga, surat, keuangan, perencanaan, dan aplikasi warga tanpa
+              biaya langganan. Yang berbayar hanya layanan tambahan, seperti
+              Website Desa dan GPS absensi.
             </p>
 
             {/* Trust Badge */}
             <div className="inline-flex flex-wrap items-center justify-center gap-6 bg-white rounded-2xl px-8 py-4 shadow-lg border border-gray-200">
               <div className="flex items-center gap-2">
                 <Shield className="w-5 h-5 text-[#0d9488]" aria-hidden="true" />
-                <span className="text-sm text-gray-700">Trial gratis 14 hari</span>
+                <span className="text-sm text-gray-700">Tanpa bayar di muka</span>
               </div>
               <div className="w-px h-6 bg-gray-300 hidden sm:block"></div>
               <div className="flex items-center gap-2">
@@ -190,34 +189,29 @@ export default function PricingPage() {
             <div className="absolute -top-4 left-1/2 -translate-x-1/2">
               <div className="bg-linear-to-r from-[#0d9488] to-[#0f766e] text-white px-6 py-2 rounded-full text-sm shadow-lg flex items-center gap-2 whitespace-nowrap">
                 <Sparkles className="w-4 h-4" aria-hidden="true" />
-                Untuk semua desa baru
+                Untuk desa yang lolos verifikasi
               </div>
             </div>
 
             <div className="grid md:grid-cols-5 gap-8 md:gap-10">
               {/* Price column */}
               <div className="md:col-span-2 text-center md:text-left">
-                <h2 className="text-2xl text-gray-900 mb-1">{LENGKAP.name}</h2>
+                <h2 className="text-2xl text-gray-900 mb-1">Paket Gratis</h2>
                 <p className="text-sm text-gray-600 mb-6">
-                  Semua fitur Klandesa dalam satu langganan.
+                  Semua modul kerja desa, tanpa tanggal berakhir.
                 </p>
 
-                <p className="text-sm text-gray-600">Biaya awal</p>
+                <p className="text-sm text-gray-600">Biaya langganan</p>
                 <p className="text-4xl sm:text-5xl text-gray-900 tabular-nums">
-                  {formatIdr(LENGKAP.setupFee)}
-                </p>
-                <p className="text-sm text-[#0f766e] mt-1">
-                  sudah termasuk 12 bulan pertama
+                  {formatIdr(0)}
                 </p>
 
                 <div className="mt-6 pt-6 border-t border-gray-200">
-                  <p className="text-sm text-gray-600">Mulai tahun ke-2</p>
-                  <p className="text-2xl text-gray-900 tabular-nums">
-                    {formatIdr(LENGKAP.monthlyFee)}
-                    <span className="text-base text-gray-600"> / bulan</span>
-                  </p>
-                  <p className="text-sm text-gray-600 mt-1">
-                    Perpanjang 1, 3, 6, atau 12 bulan. Sisa masa berlaku tidak hangus.
+                  <p className="text-sm font-medium text-gray-900">Cara mendapatkannya</p>
+                  <p className="text-sm text-gray-600 mt-1">{VERIFICATION_SUMMARY}</p>
+                  <p className="text-sm text-gray-600 mt-2">
+                    Sebelum disetujui, data warga dibatasi {FREE_LIMITS.unverifiedResidents} orang
+                    dan desa belum tampil di aplikasi warga.
                   </p>
                 </div>
 
@@ -226,7 +220,7 @@ export default function PricingPage() {
                     onClick={() => setShowRegistration(true)}
                     className={`w-full py-3 rounded-xl bg-linear-to-r from-[#0d9488] to-[#0f766e] text-white hover:shadow-xl transition-shadow flex items-center justify-center gap-2 group cursor-pointer ${focusRing}`}
                   >
-                    <span>Mulai Trial Gratis 14 Hari</span>
+                    <span>{FREE_CTA}</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform motion-reduce:transition-none" aria-hidden="true" />
                   </button>
                   <button
@@ -252,7 +246,7 @@ export default function PricingPage() {
                   ))}
                 </ul>
                 <p className="text-sm text-gray-600 mt-4">
-                  Serta absensi, arsip digital, dan dukungan, tanpa modul yang harus dibeli terpisah.
+                  Serta absensi, arsip digital, dan dukungan, tanpa modul kerja yang harus dibeli terpisah.
                 </p>
                 <button
                   onClick={() => setShowAllFeatures(true)}
@@ -267,6 +261,8 @@ export default function PricingPage() {
         </div>
       </section>
 
+      <PlanComparison onRegister={() => setShowRegistration(true)} registerLabel={FREE_CTA} />
+
       {/* Metered extras Section */}
       <section className="py-16 md:py-24 px-4 sm:px-6 lg:px-8 bg-white border-y border-gray-100">
         <div className="max-w-6xl mx-auto space-y-10">
@@ -275,11 +271,11 @@ export default function PricingPage() {
               Tambahan sesuai pemakaian
             </p>
             <h2 className="text-3xl md:text-4xl text-gray-900 text-balance">
-              Fitur tidak pernah dikunci. Bayar hanya untuk kapasitas.
+              Bayar hanya untuk nilai tambah
             </h2>
             <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-              Tidak ada modul yang harus dibeli terpisah. Yang berbayar hanya hal
-              yang memang menimbulkan biaya dan bisa diukur, dan semuanya opsional.
+              Modul kerja desa tidak dikunci. Yang berbayar hanya layanan yang
+              menambah nilai atau menimbulkan biaya, dan semuanya opsional.
             </p>
           </div>
 
@@ -291,7 +287,7 @@ export default function PricingPage() {
               </div>
               <h3 className="text-lg text-gray-900 mb-1">Penyimpanan arsip</h3>
               <p className="text-sm text-gray-600 mb-4">
-                {INCLUDED_STORAGE_GB} GB sudah termasuk. Tambah kapasitas dengan langganan bulanan; file tidak dihapus bila langganan berakhir.
+                {FREE_LIMITS.arsipGb} GB sudah termasuk. Tambah kapasitas dengan langganan bulanan; file tidak dihapus bila langganan berakhir.
               </p>
               <ul className="divide-y divide-gray-200 text-sm">
                 {storageTiers.map((tier) => (
@@ -314,16 +310,16 @@ export default function PricingPage() {
               <h3 className="text-lg text-gray-900 mb-1">Kredit Asisten Desa AI</h3>
               <p className="text-sm text-gray-600 mb-4">
                 Laras, asisten digital perangkat desa untuk SDGs, RPJMDes, program
-                desa, dan layanan warga. Setiap pengguna mendapat{" "}
-                {AI_FREE_CREDITS.toLocaleString("id-ID")} kredit gratis, 1 kredit
+                desa, dan layanan warga. Desa terverifikasi mendapat{" "}
+                {FREE_LIMITS.aiCredits.toLocaleString("id-ID")} kredit awal, 1 kredit
                 untuk 1 pertanyaan.
               </p>
               <p className="text-gray-900 tabular-nums">
                 <span className="text-sm text-gray-600">Isi ulang mulai </span>
-                {formatIdr(FIRST_AI_PACKAGE.price)}
+                {PAID_FROM.aiPackage}
                 <span className="text-sm text-gray-600">
                   {" "}
-                  / {FIRST_AI_PACKAGE.credits} kredit
+                  / {PAID_FROM.aiPackageCredits} kredit
                 </span>
               </p>
             </div>
@@ -336,11 +332,11 @@ export default function PricingPage() {
               <h3 className="text-lg text-gray-900 mb-1">Website Desa</h3>
               <p className="text-sm text-gray-600 mb-4">
                 Website resmi desa yang dibangun khusus untuk desa Anda dan
-                dikelola tim Klandesa. Layanan terpisah dari Paket Lengkap.
+                dikelola tim Klandesa. Layanan terpisah dari Paket Gratis.
               </p>
               <p className="text-gray-900 tabular-nums">
                 <span className="text-sm text-gray-600">Mulai </span>
-                {formatIdr(BILLING_CATALOG.website_custom.setupFee)}
+                {PAID_FROM.websiteSetup}
                 <span className="text-sm text-gray-600">
                   {" "}
                   / sudah termasuk 12 bulan pertama
@@ -353,15 +349,27 @@ export default function PricingPage() {
               <div className="w-12 h-12 rounded-xl bg-[#0d9488]/10 flex items-center justify-center mb-4">
                 <MapPin className="w-6 h-6 text-[#0d9488]" aria-hidden="true" />
               </div>
-              <h3 className="text-lg text-gray-900 mb-1">Absensi GPS radius</h3>
+              <h3 className="text-lg text-gray-900 mb-1">Absensi perangkat desa</h3>
               <p className="text-sm text-gray-600 mb-4">
-                Batasi absen perangkat desa hanya dalam radius lokasi kantor desa.
-                Absensi QR sudah termasuk di paket.
+                Absensi QR untuk {FREE_LIMITS.attendanceStaff} perangkat sudah termasuk. Tambah
+                kapasitas dan riwayat, atau batasi absen dalam radius kantor desa.
               </p>
-              <p className="text-gray-900 tabular-nums">
-                {formatIdr(BILLING_CATALOG.absensi_gps_addon.monthlyFee)}
-                <span className="text-sm text-gray-600"> / bulan</span>
-              </p>
+              <ul className="divide-y divide-gray-200 text-sm">
+                <li className="flex items-center justify-between gap-3 py-2">
+                  <span className="text-gray-700">Kapasitas, mulai</span>
+                  <span className="text-gray-900 tabular-nums">
+                    {PAID_FROM.attendanceCapacity}
+                    <span className="text-gray-600"> / bulan</span>
+                  </span>
+                </li>
+                <li className="flex items-center justify-between gap-3 py-2">
+                  <span className="text-gray-700">GPS radius</span>
+                  <span className="text-gray-900 tabular-nums">
+                    {PAID_FROM.gps}
+                    <span className="text-gray-600"> / bulan</span>
+                  </span>
+                </li>
+              </ul>
             </div>
           </div>
 
@@ -371,10 +379,11 @@ export default function PricingPage() {
                 <Smartphone className="w-6 h-6 text-[#0d9488]" aria-hidden="true" />
               </div>
               <div>
-                <h3 className="text-lg text-gray-900 mb-1">Sudah memakai paket lama?</h3>
+                <h3 className="text-lg text-gray-900 mb-1">Sudah membayar paket?</h3>
                 <p className="text-sm text-gray-600">
-                  Desa yang sudah aktif di paket Starter, Profesional, atau
-                  Enterprise tidak berubah. Paket dan harganya tetap berlaku.
+                  Desa di Paket Lengkap, Starter, Profesional, atau Enterprise tetap
+                  memakai paketnya dan bisa memperpanjang. Bila tidak diperpanjang,
+                  desa pindah ke Paket Gratis tanpa kehilangan data.
                 </p>
               </div>
             </div>
@@ -479,8 +488,8 @@ export default function PricingPage() {
             Siap Memulai Transformasi Digital?
           </h2>
           <p className="text-xl text-white/90 mb-8">
-            Coba gratis 14 hari. Jika cocok, {formatIdr(LENGKAP.setupFee)} sudah
-            mencakup semua fitur dan tahun pertama desa Anda.
+            Daftarkan desa Anda tanpa biaya. Akses penuh terbuka setelah
+            verifikasi disetujui.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -488,7 +497,7 @@ export default function PricingPage() {
               onClick={() => setShowRegistration(true)}
               className="bg-white text-[#0d9488] px-8 py-4 rounded-xl hover:shadow-2xl transition-shadow flex items-center justify-center gap-2 group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              <span>Daftar Sekarang</span>
+              <span>{FREE_CTA}</span>
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform motion-reduce:transition-none" aria-hidden="true" />
             </button>
 
@@ -501,7 +510,7 @@ export default function PricingPage() {
           </div>
 
           <p className="mt-6 text-white/80 text-sm">
-            Trial gratis • Demo langsung • Harga transparan
+            {FREE_HEADLINE} • Demo langsung • Harga transparan
           </p>
         </div>
       </section>
@@ -510,11 +519,10 @@ export default function PricingPage() {
         <DialogContent className="bg-white text-gray-900 sm:max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-xl leading-snug">
-              Semua fitur Paket Lengkap
+              Semua fitur Paket Gratis
             </DialogTitle>
             <DialogDescription className="text-gray-600">
-              Semuanya sudah termasuk dalam {formatIdr(LENGKAP.setupFee)}, tanpa
-              modul yang harus dibeli terpisah.
+              Semuanya sudah termasuk tanpa biaya langganan untuk desa terverifikasi.
             </DialogDescription>
           </DialogHeader>
 

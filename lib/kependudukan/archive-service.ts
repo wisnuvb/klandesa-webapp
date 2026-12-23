@@ -1,4 +1,5 @@
 /** Arsip warga terhapus (`resident_archives`): daftar, pulihkan, dan pembersihan setelah masa simpan. */
+import { residentCapacityError } from "@/lib/village-verification/gate";
 import { Prisma } from "@prisma/client";
 import { fail, type ServiceResult } from "./mutation-service";
 import { syncResidents, type Db } from "./sync";
@@ -61,6 +62,9 @@ export async function restoreResident(db: Db, a: { villageId: number; archiveId:
 
   const clash = await db.resident.findFirst({ where: { villageId: a.villageId, nik }, select: { name: true } });
   if (clash) return fail(409, `NIK ini sudah terdaftar atas nama ${clash.name}. Hapus atau ubah data yang ada dulu.`);
+
+  const capacity = await residentCapacityError(db, a.villageId);
+  if (capacity) return fail(403, capacity);
 
   const data: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(s)) {

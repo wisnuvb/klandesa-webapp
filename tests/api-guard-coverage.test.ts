@@ -39,6 +39,7 @@ const UNGUARDED_ALLOWLIST: Record<string, string> = {
   "app/api/auth/[...nextauth]/route.ts": "NextAuth",
   "app/api/auth/login/route.ts": "login publik",
   "app/api/auth/register/route.ts": "pendaftaran publik",
+  "app/api/auth/confirm-email/route.ts": "konfirmasi email lewat tautan bertanda tangan (HMAC, berbatas waktu; batas laju); hanya menandai email terbukti",
   "app/api/auth/lupa-sandi/route.ts": "lupa kata sandi publik (Turnstile + batas laju; jawaban seragam)",
   "app/api/auth/atur-sandi/route.ts": "atur kata sandi lewat tautan email sekali pakai (token = rahasia; batas laju)",
   "app/api/auth/platform/atur-sandi/peek/route.ts": "melihat (tanpa memakai) tautan atur sandi ADMIN PLATFORM; token di body POST (tautan memakai fragmen #token=), 256-bit = rahasia; batas laju per IP; respons seragam",

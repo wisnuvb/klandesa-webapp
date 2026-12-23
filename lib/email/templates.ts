@@ -50,15 +50,36 @@ export function passwordChangedEmail(o: { name: string; at: Date; loginUrl: stri
 }
 
 /** Sambutan untuk desa yang baru mendaftar (satu kali). */
-export function welcomeEmail(o: { name: string; villageName: string; trialDays: number; loginUrl: string; onboardingUrl: string }): EmailContent {
+export function welcomeEmail(o: { name: string; villageName: string; confirmUrl: string }): EmailContent {
   return renderEmail({
-    subject: `Selamat datang di Klandesa — ${o.villageName}`,
+    subject: `Konfirmasi email Anda — ${o.villageName}`,
     title: `Selamat datang, ${o.name}`,
     paragraphs: [
-      `Desa ${o.villageName} sudah terdaftar di Klandesa. Masa percobaan Anda berlaku ${o.trialDays} hari dengan fitur lengkap.`,
-      "Langkah awal yang disarankan: lengkapi profil desa dan kop surat, isi data perangkat desa, lalu impor data warga. Dari menu Akses Pengguna Anda bisa mengundang perangkat desa dengan peran masing-masing.",
+      `Desa ${o.villageName} sudah terdaftar di Klandesa. Saat ini akun berjalan dalam mode coba: semua menu bisa dijelajahi dengan data warga terbatas.`,
+      "Untuk membuka penuh secara gratis: (1) konfirmasi email lewat tombol di bawah, lalu (2) unggah SK jabatan dan surat penunjukan berkop desa di menu Verifikasi Desa. Tim kami memeriksanya secara manual.",
     ],
-    cta: { label: "Masuk dan mulai", url: o.onboardingUrl },
-    note: "Email ini dikirim sekali karena ada pendaftaran dengan alamat ini. Jika bukan Anda yang mendaftar, abaikan saja.",
+    cta: { label: "Konfirmasi email", url: o.confirmUrl },
+    note: "Tautan berlaku 7 hari. Jika bukan Anda yang mendaftar, abaikan saja email ini.",
+  });
+}
+
+export function confirmEmailEmail(o: { name: string; confirmUrl: string }): EmailContent {
+  return renderEmail({
+    subject: "Konfirmasi email akun Klandesa",
+    title: `Halo, ${o.name}`,
+    paragraphs: ["Tekan tombol di bawah untuk mengonfirmasi alamat email akun Klandesa Anda."],
+    cta: { label: "Konfirmasi email", url: o.confirmUrl },
+    note: "Tautan berlaku 7 hari. Jika Anda tidak memintanya, abaikan saja email ini.",
+  });
+}
+
+export function verificationResultEmail(o: { villageName: string; approved: boolean; note: string | null; url: string }): EmailContent {
+  return renderEmail({
+    subject: o.approved ? `Desa ${o.villageName} sudah terverifikasi` : `Verifikasi desa ${o.villageName} perlu diperbaiki`,
+    title: o.approved ? "Verifikasi disetujui" : "Verifikasi belum bisa disetujui",
+    paragraphs: o.approved
+      ? [`Desa ${o.villageName} sudah terverifikasi. Impor data warga, aplikasi warga, dan halaman publik desa kini terbuka, tanpa biaya.`]
+      : [`Pengajuan verifikasi desa ${o.villageName} belum bisa kami setujui.`, `Alasan: ${o.note ?? "-"}`, "Silakan perbaiki dan ajukan lagi."],
+    cta: { label: o.approved ? "Buka Klandesa" : "Ajukan ulang", url: o.url },
   });
 }

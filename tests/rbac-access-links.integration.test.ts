@@ -106,7 +106,7 @@ describe("Tautan akses & pengirim email (MySQL nyata)", { skip: enabled ? false 
   it("hemat kuota: dedup jendela waktu, anggaran harian menahan email biasa tetapi kritis tetap lewat", async () => {
     stubBrevo(true);
     await prisma.emailLog.deleteMany({});
-    const content = tpl.welcomeEmail({ name: "N", villageName: "V", trialDays: 14, loginUrl: "https://x/l", onboardingUrl: "https://x/o" });
+    const content = tpl.welcomeEmail({ name: "N", villageName: "V", confirmUrl: "https://x/k" });
     const to = `dedupe${t}@a.id`;
     assert.deepEqual(await mail.sendTransactional({ template: "welcome", to, content, dedupeMs: 60_000 }), { ok: true });
     const dup = await mail.sendTransactional({ template: "welcome", to: to.toUpperCase(), content, dedupeMs: 60_000 });

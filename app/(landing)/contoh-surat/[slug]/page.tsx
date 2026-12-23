@@ -142,7 +142,7 @@ export default async function ContohSuratPage(props: Props) {
         <aside aria-labelledby="letter-cta" className="mt-12 rounded-2xl bg-teal-900 p-6 text-white sm:p-8">
           <h2 id="letter-cta" className="text-xl font-semibold sm:text-2xl">Buat {letter.name} otomatis</h2>
           <p className="mt-2 max-w-[60ch] text-teal-50">
-            Pilih warga dari data desa, isi keperluan, dan surat langsung siap cetak lengkap dengan kop dan nomor. Coba gratis 14 hari.
+            Pilih warga dari data desa, isi keperluan, dan surat langsung siap cetak lengkap dengan kop dan nomor. Gratis untuk desa terverifikasi.
           </p>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
             <Link href="/demo" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-teal-900 hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
