@@ -24,7 +24,7 @@ const points = [
   },
   {
     title: "Fitur akses awal sudah termasuk",
-    body: "SDGs lanjutan dan Asisten AI sudah termasuk Paket Lengkap. Keduanya masih berlabel akses awal dan disempurnakan bersama desa pengguna dengan pendampingan tim Klandesa.",
+    body: "SDGs lanjutan dan Asisten AI sudah termasuk Paket Gratis. Keduanya masih berlabel akses awal dan disempurnakan bersama desa pengguna dengan pendampingan tim Klandesa.",
   },
 ];
 
@@ -84,12 +84,12 @@ const faqs = [
   {
     question: "Berapa biaya aplikasi desa Klandesa?",
     answer:
-      "Paket Lengkap Rp3.500.000 di awal, sudah termasuk tahun pertama, lalu Rp100.000 per bulan mulai tahun ke-2. Setiap desa baru mendapat trial gratis 14 hari.",
+      "Aplikasi intinya gratis untuk desa terverifikasi. Yang berbayar hanya layanan tambahan seperti Website Desa, GPS absensi, serta kapasitas absensi, arsip, dan kredit AI.",
   },
   {
     question: "Apakah bisa dicoba sebelum membeli?",
     answer:
-      "Bisa. Anda dapat membuka akun demo untuk melihat alurnya, atau mendaftar trial gratis 14 hari dengan data desa sendiri.",
+      "Bisa. Anda dapat membuka akun demo untuk melihat alurnya, atau mendaftar gratis lalu memverifikasi desa untuk memakai data desa sendiri.",
   },
   {
     question: "Apakah data warga aman?",
@@ -219,7 +219,7 @@ export default function SolusiDesaPage() {
         </Link>
         . Pelajari juga{" "}
         <Link href="/harga" className="text-[#0f766e] underline underline-offset-4">
-          harga Paket Lengkap
+          harga layanan
         </Link>
         ,{" "}
         <Link href="/platform/sdgs" className="text-[#0f766e] underline underline-offset-4">

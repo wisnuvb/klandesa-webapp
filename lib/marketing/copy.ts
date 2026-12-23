@@ -2,4 +2,4 @@
 export const EARLY_ACCESS_LABEL = "Akses awal";
 
 export const EARLY_ACCESS_HINT =
-  "Sudah termasuk Paket Lengkap; masih disempurnakan bersama desa pengguna.";
+  "Sudah termasuk Paket Gratis; masih disempurnakan bersama desa pengguna.";

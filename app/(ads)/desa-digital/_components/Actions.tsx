@@ -53,7 +53,7 @@ export function WhatsAppLink({
   );
 }
 
-/** Tombol "Coba gratis": membuka modal pendaftaran trial yang sama dengan halaman /harga. */
+/** Tombol "Daftar gratis": membuka modal pendaftaran yang sama dengan halaman /harga. */
 export function TrialButton({ className, children }: { className: string; children: React.ReactNode }) {
   const [open, setOpen] = React.useState(false);
   return (

@@ -1,6 +1,7 @@
 import type { DesaPackageTier } from "@/lib/billing/catalog";
 import { BILLING_CATALOG } from "@/lib/billing/catalog";
 import { LENGKAP_INCLUDED_MODULE_IDS, isLengkapPlan } from "@/lib/billing/lengkap";
+import { opensAllModules } from "@/lib/billing/free-plan";
 import { getModuleById, VILLAGE_MODULE_REGISTRY, type ModuleDefinition } from "./registry";
 
 /** Tingkat syarat modul (starter/profesional/enterprise). Paket Lengkap bukan tingkat modul: ia berperingkat seperti starter (lihat lengkap.ts). */
@@ -213,9 +214,9 @@ export function resolveModuleAccess(
     opts.subscriptionPlan,
     opts.subscriptionStatus,
   );
-  // Paket Lengkap berperingkat seperti Starter, tetapi membuka penuh semua modul fitur (daftar di lengkap.ts).
+  // Paket gratis dan Paket Lengkap berperingkat seperti Starter, tetapi membuka penuh semua modul fitur (lengkap.ts).
   const lengkapIncludes =
-    isLengkapPlan(opts.subscriptionPlan) && LENGKAP_INCLUDED_MODULE_IDS.has(moduleId);
+    opensAllModules(opts.subscriptionPlan) && LENGKAP_INCLUDED_MODULE_IDS.has(moduleId);
   const inPackage = tierMeetsMinimum(effectiveTier, ent.minPackageTier) || lengkapIncludes;
 
   const addonCode = ent.addonProductCode;

@@ -167,13 +167,14 @@ describe("Penghematan query dashboard (MySQL nyata)", { skip: enabled ? false : 
       assert.equal(res.status, 200);
       const body = await res.json();
       const inDb = await prisma.village.findUnique({ where: { id: v.id }, select: { subscriptionStatus: true, subscriptionExpiry: true } });
-      // Trial lewat -> masa tenggang (tulis ke DB). Respons harus memuat status BARU, bukan baris lama dari guard ("trial").
-      assert.equal(inDb?.subscriptionStatus, "grace", "transisi tertulis ke DB");
-      assert.equal(body.subscription.status, "grace", "respons mengikuti baris terbaru (dibaca ulang karena ada transisi)");
-      assert.equal(body.subscription.phase, "grace");
-      assert.equal(body.subscription.active, true, "grace masih bisa dibaca");
-      assert.equal(body.subscription.writable, false, "grace hanya baca");
-      assert.equal(new Date(body.subscription.expiry).getTime(), inDb?.subscriptionExpiry?.getTime(), "tanggal berakhir = nilai baru di DB");
+      // Trial lewat -> paket gratis (tulis ke DB). Respons harus memuat status BARU, bukan baris lama dari guard ("trial").
+      assert.equal(inDb?.subscriptionStatus, "active", "transisi tertulis ke DB");
+      assert.equal(body.subscription.status, "active", "respons mengikuti baris terbaru (dibaca ulang karena ada transisi)");
+      assert.equal(body.subscription.plan, "gratis");
+      assert.equal(body.subscription.paid, false);
+      assert.equal(body.subscription.writable, true);
+      assert.equal(body.subscription.expiry, null);
+      assert.equal(inDb?.subscriptionExpiry, null);
     });
   });
 });

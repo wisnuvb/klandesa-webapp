@@ -266,7 +266,7 @@ export default async function BlogDetailPage(props: Props) {
             Kelola administrasi desa dalam satu aplikasi
           </h2>
           <p className="mt-2 max-w-[60ch] text-teal-50">
-            Data warga, surat, APB Desa, hingga pelaporan. Coba gratis 14 hari, tanpa kartu kredit.
+            Data warga, surat, APB Desa, hingga pelaporan. Gratis untuk desa terverifikasi, tanpa kartu kredit.
           </p>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
             <Link

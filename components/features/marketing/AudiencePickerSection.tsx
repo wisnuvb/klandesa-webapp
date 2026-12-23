@@ -21,7 +21,7 @@ export function AudiencePickerSection() {
       href: "/mitra-klandesa",
       icon: Handshake,
       title: "Program Mitra",
-      desc: "Bantu desa go digital dengan satu Paket Lengkap yang harganya jelas.",
+      desc: "Bantu desa go digital: desa mulai gratis, Anda dapat bagi hasil dari layanan berbayar.",
     },
   ];
 

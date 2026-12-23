@@ -66,15 +66,13 @@ export type VillageRegisteredInput = {
   email: string | null;
   phone: string | null;
   referralCode: string | null;
-  trialDays: number;
-  trialExpiry: Date | null;
   registeredAt: Date;
 };
 
 export function buildVillageRegisteredEmail(i: VillageRegisteredInput) {
   return render(
-    `[Klandesa] Desa baru daftar (trial): ${i.villageName}`,
-    `Desa baru mendaftar akun trial ${i.trialDays} hari.`,
+    `[Klandesa] Desa baru daftar: ${i.villageName}`,
+    "Desa baru mendaftar (paket gratis, mode coba sampai terverifikasi).",
     [
       ["Desa", `${i.villageName} (${i.villageCode})`],
       ["Lokasi", `Kec. ${i.district}, ${i.regency}, ${i.province}`],
@@ -82,7 +80,6 @@ export function buildVillageRegisteredEmail(i: VillageRegisteredInput) {
       ["Email", i.email || "-"],
       ["Telepon", i.phone || "-"],
       ["Kode referral", i.referralCode || "-"],
-      ["Trial sampai", formatDay(i.trialExpiry)],
       ["Mendaftar pada", formatWib(i.registeredAt)],
     ],
   );
@@ -183,6 +180,25 @@ export async function notifyOwnerVillageRegistered(input: VillageRegisteredInput
     await deliver(buildVillageRegisteredEmail(input), { event: "village-registered", villageCode: input.villageCode });
   } catch (e) {
     logger.warn({ event: "village-registered", err: e instanceof Error ? e.message : String(e) }, "[owner-notify] gagal menyiapkan email pemilik");
+  }
+}
+
+/** Desa mengajukan verifikasi: perlu ditinjau manual. Dibatasi 30 email/jam. */
+export async function notifyOwnerVerificationSubmitted(input: { villageName: string; villageCode: string; position: string; contactPhone: string }): Promise<void> {
+  try {
+    const rl = await checkRateLimitDb(limiterKey("owner-notify-verification", "all"), { max: 30, windowMs: 60 * 60_000 });
+    if (!rl.ok) return;
+    await deliver(
+      render(`[Klandesa] Verifikasi desa menunggu: ${oneLine(input.villageName, 60)}`, "Ada desa yang mengunggah dokumen dan menunggu ditinjau.", [
+        ["Desa", `${input.villageName} (${input.villageCode})`],
+        ["Jabatan pengaju", oneLine(input.position, 120)],
+        ["WhatsApp", input.contactPhone],
+        ["Tinjau", `${getAppOrigin()}/admin/verifikasi`],
+      ]),
+      { event: "verification-submitted", villageCode: input.villageCode },
+    );
+  } catch (e) {
+    logger.warn({ event: "verification-submitted", err: e instanceof Error ? e.message : String(e) }, "[owner-notify] gagal menyiapkan email pemilik");
   }
 }
 

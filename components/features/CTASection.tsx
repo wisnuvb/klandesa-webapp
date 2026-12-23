@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import { FREE_CTA } from "@/lib/marketing/offer";
 import React from "react";
 import Link from "next/link";
 
@@ -30,8 +31,8 @@ export function CTASection({
         </h2>
 
         <p className="text-xl md:text-2xl text-white/90 mb-12 max-w-3xl mx-auto leading-relaxed">
-          Coba semua fitur gratis 14 hari tanpa bayar di muka. Kami jelaskan dengan jujur
-          mana yang sudah matang dan mana yang masih berlabel akses awal.
+          Daftar tanpa biaya, lalu akses penuh terbuka setelah desa Anda terverifikasi.
+          Kami jelaskan dengan jujur mana yang sudah matang dan mana yang masih berlabel akses awal.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center pb-12">
@@ -40,7 +41,7 @@ export function CTASection({
             onClick={onRegisterClick}
             className="group relative bg-white text-[#0d9488] px-8 py-4 rounded-xl hover:shadow-2xl transition-all hover:scale-105 flex items-center justify-center gap-2 cursor-pointer"
           >
-            <span>Coba gratis 14 hari</span>
+            <span>{FREE_CTA}</span>
             <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
           </button>
 
@@ -77,7 +78,7 @@ export function CTASection({
             <div className="text-lg font-semibold text-white mb-1">Komunitas atau mitra desa?</div>
             <p className="text-sm text-white/80">
               <Link href="/mitra-klandesa" className="underline text-[#fde68a]">
-                Bergabung program mitra distribusi Paket Lengkap Klandesa
+                Bergabung program mitra distribusi Klandesa
               </Link>
               .
             </p>

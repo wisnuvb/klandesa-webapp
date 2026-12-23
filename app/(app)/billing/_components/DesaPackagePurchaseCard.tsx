@@ -19,11 +19,18 @@ type DesaPackagePurchaseCardProps = {
 
 export function DesaPackagePurchaseCard(props: DesaPackagePurchaseCardProps) {
   const { data, pendingInvoice, lastInvoice, openCheckout, resumePendingInvoice } = props;
+  const tiers = visibleDesaTiers({
+    plan: data?.subscription.plan,
+    paid: data?.subscription.paid ?? false,
+    hasPurchasedLengkap: data?.subscription.hasPurchasedLengkap,
+  });
+  // Desa paket gratis tanpa tagihan berjalan: tidak ada paket yang perlu dibeli.
+  if (tiers.length === 0 && !pendingInvoice) return null;
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Pembelian Paket Desa</CardTitle>
+        <CardTitle>Perpanjangan Paket Desa</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         {pendingInvoice && (
@@ -47,10 +54,8 @@ export function DesaPackagePurchaseCard(props: DesaPackagePurchaseCardProps) {
           {(
             Object.keys(BILLING_CATALOG.desa_package.tiers) as DesaPackageTier[]
           )
-            // Desa baru hanya melihat Paket Lengkap; desa lama yang masih berbayar hanya melihat paketnya sendiri.
-            .filter((tier) =>
-              visibleDesaTiers({ plan: data?.subscription.plan, paid: data?.subscription.paid ?? false }).includes(tier),
-            )
+            // Hanya desa lama/pembeli Paket Lengkap yang melihat paketnya (lib/billing/lengkap.ts).
+            .filter((tier) => tiers.includes(tier))
             .map((tier) => (
             <TierCard
               key={tier}

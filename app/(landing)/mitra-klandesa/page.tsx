@@ -199,13 +199,13 @@ export default function MitraPage() {
       <div className="px-4 sm:px-6 lg:px-8 py-12 md:py-16 max-w-7xl mx-auto -mt-3 relative z-10">
         <div className="rounded-2xl border border-[#0d9488]/25 bg-emerald-50/80 backdrop-blur-sm p-8 md:p-10 mb-12 shadow-sm">
           <h2 className="text-xl md:text-2xl font-semibold text-gray-900 mb-4">
-            Jual paket lengkap, bukan fitur satuan
+            Ajak desa mulai tanpa biaya
           </h2>
           <p className="text-gray-700 leading-relaxed mb-6">
             Klandesa adalah <strong className="font-semibold text-gray-900">platform operasional desa berbasis SDGs</strong>
             —dari data warga, surat daring, APBDes bertanda tujuan pembangunan, hingga unduhan format Kemendesa.
-            Semua fitur (peta, PKK, BUMDes, AI) sudah termasuk dalam satu Paket Lengkap dengan harga yang
-            transparan, sehingga mudah dijelaskan kepada desa dan jelas untuk bagi hasil mitra Anda.
+            Semua modul kerja (peta, PKK, BUMDes, AI) gratis untuk desa terverifikasi, sehingga mudah
+            dikenalkan. Bagi hasil berasal dari layanan berbayar yang dibeli desa.
           </p>
           <Link
             href="/platform"

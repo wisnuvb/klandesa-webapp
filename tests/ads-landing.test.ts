@@ -15,9 +15,9 @@ import { listStaticMarketingSitemapRoutes } from "@/lib/seo/landing-pages";
 const pageSource = readFileSync(path.join(process.cwd(), "app", "(ads)", "desa-digital", "page.tsx"), "utf8");
 
 test("harga di halaman iklan dibaca dari katalog billing, bukan ditulis ulang", () => {
-  const l = BILLING_CATALOG.desa_package.tiers.lengkap;
-  assert.equal(ADS_PRICE.setup, formatIdr(l.setupFee));
-  assert.equal(ADS_PRICE.monthly, formatIdr(l.monthlyFee));
+  assert.equal(ADS_PRICE.core, formatIdr(0));
+  assert.equal(ADS_PRICE.website, formatIdr(BILLING_CATALOG.website_custom.setupFee));
+  assert.equal(ADS_PRICE.gps, formatIdr(BILLING_CATALOG.absensi_gps_addon.monthlyFee));
   assert.doesNotMatch(pageSource, /Rp\s?\d/, "halaman tidak boleh memuat angka rupiah tertulis");
 });
 

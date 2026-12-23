@@ -1,3 +1,4 @@
+import { gateVerifiedVillage } from "@/lib/village-verification/gate";
 import { NextRequest, NextResponse } from "next/server";
 import { requireVillageApiContext } from "@/lib/api-village-context";
 import { prisma } from "@/lib/prisma";
@@ -180,6 +181,8 @@ export async function POST(req: NextRequest) {
 
     if (!isVillageSubscriptionActive(village))
       return subscriptionBlockedResponse(village);
+    const unverified = gateVerifiedVillage(village, "Domain website desa");
+    if (unverified) return unverified;
 
     const body = await req.json().catch(() => ({}));
     const domainType = String(body.type ?? "");

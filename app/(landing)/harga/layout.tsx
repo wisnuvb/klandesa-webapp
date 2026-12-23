@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { LENGKAP_SETUP_FEE } from "@/lib/billing/lengkap";
 import { getLandingPageMetadata } from "@/lib/seo/landing-pages";
 import { HARGA_FAQS } from "@/lib/marketing/harga-faqs";
 import { getMainSiteOrigin } from "@/lib/seo/url";
@@ -15,16 +14,16 @@ export default function HargaLayout({
   const productJsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "Klandesa Paket Lengkap",
+    name: "Klandesa",
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web, Android",
     url: `${origin}/harga`,
     inLanguage: "id-ID",
     description:
-      "Aplikasi desa terpadu: data warga, surat, keuangan, RPJMDes, SDGs, dan aplikasi seluler warga. Biaya awal sudah termasuk tahun pertama; mulai tahun ke-2 Rp100.000 per bulan. Trial gratis 14 hari.",
+      "Aplikasi desa terpadu: data warga, surat, keuangan, RPJMDes, SDGs, dan aplikasi seluler warga. Gratis untuk desa terverifikasi; bayar hanya untuk layanan tambahan.",
     offers: {
       "@type": "Offer",
-      price: LENGKAP_SETUP_FEE,
+      price: 0,
       priceCurrency: "IDR",
       url: `${origin}/harga`,
       availability: "https://schema.org/InStock",

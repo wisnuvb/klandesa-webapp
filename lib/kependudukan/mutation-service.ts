@@ -6,6 +6,7 @@
  * NIK lengkap TIDAK disimpan di `details` mutasi: kelahiran memakai NIK yang diisi saat persetujuan, dan NIK ibu
  * hanya dipakai untuk menemukan KK-nya lalu dibuang.
  */
+import { residentCapacityError } from "@/lib/village-verification/gate";
 import type { Prisma } from "@prisma/client";
 import { normalizeKk } from "./household";
 import {
@@ -175,6 +176,8 @@ export async function decideMutation(tx: Db, a: DecideArgs): Promise<ServiceResu
     if (!address) return fail(422, "Alamat warga baru belum diketahui. Isi alamat, atau tautkan ke KK yang sudah punya anggota.");
     const dup = await tx.resident.findFirst({ where: { villageId: a.villageId, nik: c.nik! }, select: { id: true } });
     if (dup) return fail(409, "NIK ini sudah terdaftar di desa.");
+    const capacity = await residentCapacityError(tx, a.villageId);
+    if (capacity) return fail(403, capacity);
     const created = await tx.resident.create({
       data: {
         villageId: a.villageId,

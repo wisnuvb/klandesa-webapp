@@ -253,6 +253,14 @@ const pageConfig = {
     title: "Kelola Desa",
     subtitle: "Daftar desa dan status berlangganan",
   },
+  "admin/verifikasi": {
+    title: "Verifikasi Desa",
+    subtitle: "Tinjau dokumen perwakilan desa sebelum fitur data warga dibuka",
+  },
+  "verifikasi-desa": {
+    title: "Verifikasi Desa",
+    subtitle: "Buktikan Anda perwakilan desa untuk membuka semua fitur gratis",
+  },
   "admin/mitra": {
     title: "Kelola Mitra",
     subtitle:
@@ -321,7 +329,7 @@ function derivePageKey(pathname: string): string {
   // Konsol owner: menu aktif mengikuti segmen kedua (/admin/akun/... -> "admin/akun"); selain itu "admin" (Dasbor Owner).
   if (segments[0] === "admin") {
     const sub = segments[1];
-    return sub && ["akun", "desa", "pendapatan", "mitra", "kontak", "blog", "pembayaran", "audit", "keamanan"].includes(sub) ? `admin/${sub}` : "admin";
+    return sub && ["akun", "desa", "verifikasi", "pendapatan", "mitra", "kontak", "blog", "pembayaran", "audit", "keamanan"].includes(sub) ? `admin/${sub}` : "admin";
   }
 
   // Try two-level path first (e.g. statistik/gender)
@@ -376,6 +384,7 @@ function AppShellInner({
     active: boolean;
     onboardingDone: boolean;
     expiringSoon: boolean;
+    verificationStatus: string | null;
   } | null>(null);
 
   useEffect(() => {
@@ -418,7 +427,7 @@ function AppShellInner({
             daysRemaining?: number | null;
             expiringSoon?: boolean;
           };
-          village?: { onboardingCompletedAt?: string | null };
+          village?: { onboardingCompletedAt?: string | null; verificationStatus?: string | null };
         } | null;
         const sub = data?.subscription;
         if (!sub || typeof sub.active !== "boolean") return;
@@ -430,6 +439,7 @@ function AppShellInner({
           active: sub.active,
           onboardingDone: Boolean(data?.village?.onboardingCompletedAt),
           expiringSoon: sub.expiringSoon === true,
+          verificationStatus: data?.village?.verificationStatus ?? null,
         };
         // Isi sama = tidak ada render ulang.
         setBillingBanner((prev) => (prev && JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
@@ -498,6 +508,7 @@ function AppShellInner({
             daysRemaining={billingBanner.daysRemaining}
             writable={billingBanner.writable}
             expiringSoon={billingBanner.expiringSoon}
+            verificationStatus={billingBanner.verificationStatus}
           />
         )}
         <Header

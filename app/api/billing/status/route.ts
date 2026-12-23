@@ -100,6 +100,7 @@ export async function GET(req: NextRequest) {
         code: village.code,
         name: village.name,
         onboardingCompletedAt: village.onboardingCompletedAt?.toISOString() ?? null,
+        verificationStatus: village.verificationStatus,
       },
       subscription: {
         active: subscriptionActive,

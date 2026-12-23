@@ -4,9 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Blocks, Check, KeyRound, Minus, Plug, Webhook } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-import { LENGKAP_MONTHLY_FEE, LENGKAP_SETUP_FEE } from "@/lib/billing/lengkap";
 
-const rupiah = (n: number) => `Rp${n.toLocaleString("id-ID")}`;
 
 type Row = { aspect: string; diy: string; klandesa: string };
 
@@ -58,7 +56,8 @@ const ROWS: Row[] = [
   {
     aspect: "Biaya sebenarnya",
     diy: "Langganan alat AI memang murah di awal. Biaya sesungguhnya ada di jam kerja, hosting, dan perawatan.",
-    klandesa: `${rupiah(LENGKAP_SETUP_FEE)} sudah termasuk tahun pertama, lalu ${rupiah(LENGKAP_MONTHLY_FEE)} per bulan mulai tahun ke-2. Trial gratis 14 hari.`,
+    klandesa:
+      "Gratis untuk desa terverifikasi. Website Desa, GPS absensi, serta kapasitas absensi, arsip, dan kredit AI tambahan dibayar terpisah.",
   },
 ];
 
@@ -207,7 +206,7 @@ export function VibeCodingComparisonSection({ onRegisterClick }: Props) {
             onClick={onRegisterClick}
             className="group inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[#0d9488] to-[#0f766e] px-7 py-3.5 font-medium text-white shadow-md transition-all hover:shadow-xl cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0d9488]"
           >
-            Coba gratis 14 hari
+            Daftar gratis
             <ArrowRight
               className="h-5 w-5 transition-transform group-hover:translate-x-0.5"
               aria-hidden="true"

@@ -35,8 +35,8 @@ export default function PrivacyPolicyPage() {
     <LegalDocumentShell
       title="Kebijakan Privasi"
       description="Dokumen ini menjelaskan bagaimana Klandesa dan entitas hukum pengelola layanan (“kami”) memperlakukan informasi pribadi dalam penyediaan platform digitalisasi desa, portal, dan produk terkait."
-      lastUpdatedIso="2026-04-30"
-      lastUpdatedLabel="30 April 2026"
+      lastUpdatedIso="2026-12-23"
+      lastUpdatedLabel="23 Desember 2026"
       currentSlug="privacy-policy"
     >
       <p>
@@ -88,7 +88,11 @@ export default function PrivacyPolicyPage() {
         </li>
         <li>
           Informasi organisasi: nama desa, wilayah administratif, serta detail
-          kontrak atau pemesanan paket layanan.
+          kontrak atau pemesanan paket layanan;
+        </li>
+        <li>
+          Dokumen verifikasi desa (SK jabatan dan surat penunjukan) yang Anda
+          unggah, dipakai tim Klandesa untuk memastikan pendaftar mewakili desa.
         </li>
       </ul>
 

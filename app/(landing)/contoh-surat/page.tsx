@@ -68,7 +68,7 @@ export default function ContohSuratHubPage() {
             Buat surat otomatis dari data warga
           </h2>
           <p className="mt-2 max-w-[60ch] text-teal-50">
-            Pilih warga, isi keperluan, surat jadi lengkap dengan kop, nomor, dan tanda tangan. Coba gratis 14 hari.
+            Pilih warga, isi keperluan, surat jadi lengkap dengan kop, nomor, dan tanda tangan. Gratis untuk desa terverifikasi.
           </p>
           <Link
             href="/demo"

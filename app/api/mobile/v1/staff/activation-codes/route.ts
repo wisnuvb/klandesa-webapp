@@ -1,3 +1,4 @@
+import { isVillageVerified, unverifiedMessage } from "@/lib/village-verification/status";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { mobileError, requireMobileContext } from "@/lib/mobile/context";
@@ -22,6 +23,9 @@ export async function POST(req: NextRequest) {
 
   const rl = await checkRateLimitDb(limiterKey("act-codes", ctx.accountId), { max: 60, windowMs: 60 * 60_000 });
   if (!rl.ok) return mobileError("RATE_LIMITED", "Terlalu banyak kode dibuat dalam satu jam.", 429, { retryAfterSec: rl.retryAfterSec });
+
+  const village = await prisma.village.findUnique({ where: { id: ctx.villageId }, select: { verificationStatus: true } });
+  if (!isVillageVerified(village)) return mobileError("FORBIDDEN", unverifiedMessage("Kode aktivasi warga"), 403);
 
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   const purpose = body?.purpose === "RESET" ? "RESET" : body?.purpose === "ACTIVATE" ? "ACTIVATE" : null;

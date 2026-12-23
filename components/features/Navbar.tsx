@@ -327,7 +327,7 @@ export function Navbar({ onLoginClick, onRegisterClick }: NavbarProps) {
             )}
           >
             <span>
-              Coba gratis<span className="hidden xl:inline"> 14 hari</span>
+              Daftar<span className="hidden xl:inline"> gratis</span>
             </span>
             <ArrowRight
               className="size-4 transition-transform duration-200 group-hover/cta:translate-x-0.5 motion-reduce:transition-none"
@@ -441,7 +441,7 @@ export function Navbar({ onLoginClick, onRegisterClick }: NavbarProps) {
                 focusRing,
               )}
             >
-              Coba gratis 14 hari
+              Daftar gratis
               <ArrowRight className="size-5" aria-hidden="true" />
             </button>
             <button

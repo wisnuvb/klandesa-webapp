@@ -52,6 +52,13 @@ model Village {
   /// Radius izin absen GPS dalam meter (default 100 m).
   absensiCheckInRadiusMeters Int     @default(100)
 
+  /// Verifikasi perwakilan desa: UNVERIFIED | PENDING | VERIFIED | REJECTED. Bawaan VERIFIED agar desa lama tidak
+  /// terdampak; pendaftaran publik selalu menulis UNVERIFIED (lib/village-verification).
+  verificationStatus  String    @default("VERIFIED") @db.VarChar(12)
+  verifiedAt          DateTime?
+  /// Kode wilayah Kemendagri desa terverifikasi; unik = satu wilayah satu akun resmi.
+  verifiedWilayahCode String?   @unique @db.VarChar(20)
+
   /// Onboarding wizard setelah registrasi trial.
   onboardingCompletedAt DateTime?
   onboardingSteps       Json?
@@ -207,6 +214,7 @@ model Village {
   kdmpFacilities     KdmpFacility[]
   kdmpInstallments   KdmpInstallment[]
   publishedTemplates AppTemplate[]
+  verifications      VillageVerification[]
   customTables      CustomTable[]
   customRecords     CustomRecord[]
 
@@ -438,6 +446,8 @@ model User {
   // lama ditolak. TIDAK memakai `iat` JWT karena NextAuth memperbaruinya setiap sesi dibaca, sehingga cookie curian akan lolos.
   sessionVersion Int @default(0)
   aiCredits Int    @default(1000)
+  /// Kapan pemilik membuktikan menguasai email akun (tautan konfirmasi). Dipakai sebelum mengajukan verifikasi desa.
+  emailVerifiedAt DateTime?
 
   isActive  Boolean   @default(true)
   lastLogin DateTime?
@@ -7278,4 +7288,34 @@ model VillageClaim {
   @@index([areaId, status])
   @@index([villageId, status])
   @@map("village_claims")
+}
+
+/// Pengajuan verifikasi desa (dokumen bukti perwakilan), diperiksa manual oleh super admin.
+model VillageVerification {
+  id        Int     @id @default(autoincrement())
+  villageId Int
+  village   Village @relation(fields: [villageId], references: [id], onDelete: Cascade)
+
+  submittedById Int
+  /// Jabatan pengaju di desa.
+  position      String  @db.VarChar(120)
+  contactPhone  String  @db.VarChar(30)
+  /// Kontak resmi kantor desa untuk konfirmasi lewat jalur lain.
+  officialContact String? @db.VarChar(255)
+  wilayahCode     String? @db.VarChar(20)
+  /// [{kind, key, name, mime, size}] - berkas privat di penyimpanan objek.
+  documents Json
+
+  /// PENDING | APPROVED | REJECTED
+  status       String    @default("PENDING") @db.VarChar(10)
+  reviewNote   String?   @db.VarChar(500)
+  reviewedById Int?
+  reviewedAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([villageId, createdAt])
+  @@map("village_verifications")
 }

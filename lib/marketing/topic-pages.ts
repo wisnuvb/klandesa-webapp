@@ -27,7 +27,7 @@ export type TopicPage = {
 const PRICE_FAQ: TopicFaq = {
   question: "Berapa biaya dan apakah bisa dicoba dulu?",
   answer:
-    "Paket Lengkap Rp3.500.000 di awal, sudah termasuk tahun pertama, lalu Rp100.000 per bulan mulai tahun ke-2. Semua fitur termasuk dalam satu paket, dan setiap desa baru mendapat trial gratis 14 hari.",
+    "Gratis untuk desa terverifikasi: daftar, unggah surat bukti perwakilan desa, lalu tim kami memeriksanya. Yang berbayar hanya layanan tambahan seperti Website Desa, GPS absensi, serta kapasitas arsip dan kredit AI.",
 };
 
 export const TOPIC_PAGES: TopicPage[] = [
@@ -37,7 +37,7 @@ export const TOPIC_PAGES: TopicPage[] = [
     h1: "Aplikasi Surat Desa: dari Permohonan Warga sampai Surat Tercetak",
     title: "Aplikasi Surat Desa — Surat Daring & Nomor Otomatis",
     description:
-      "Aplikasi surat desa: warga mengajukan permohonan dari ponsel, staf menyusun 37 jenis surat dengan nomor otomatis dan kop desa. Coba gratis 14 hari.",
+      "Aplikasi surat desa: warga mengajukan permohonan dari ponsel, staf menyusun 37 jenis surat dengan nomor otomatis dan kop desa. Gratis untuk desa terverifikasi.",
     keywords: [
       "aplikasi surat desa",
       "aplikasi surat menyurat desa",
@@ -218,7 +218,7 @@ export const TOPIC_PAGES: TopicPage[] = [
     h1: "Aplikasi Dana Desa 2026: Kepatuhan, Penyaluran, BLT, dan Padat Karya Tunai",
     title: "Aplikasi Dana Desa 2026 — Kepatuhan & Penyaluran",
     description:
-      "Aplikasi Dana Desa 2026: 8 fokus dan 8 larangan beserta dasar pasalnya, kesiapan penyaluran tahap I/II, BLT, dan Padat Karya Tunai. Coba gratis 14 hari.",
+      "Aplikasi Dana Desa 2026: 8 fokus dan 8 larangan beserta dasar pasalnya, kesiapan penyaluran tahap I/II, BLT, dan Padat Karya Tunai. Gratis untuk desa terverifikasi.",
     keywords: [
       "aplikasi Dana Desa",
       "aplikasi Dana Desa 2026",

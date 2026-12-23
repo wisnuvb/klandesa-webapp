@@ -48,7 +48,7 @@ function Kpis({ data, loading }: { data: OverviewPayload | null; loading: boolea
         footer={k ? <span>≤ 14 hari: {k.expiringSoon.d14} · ≤ 30 hari: {k.expiringSoon.d30}</span> : null}
       />
       <KpiCard
-        title="Konversi trial" icon={<Target className="size-4" />} loading={loading || !k}
+        title="Konversi berbayar" icon={<Target className="size-4" />} loading={loading || !k}
         value={k ? (k.trialConversionRate == null ? "—" : formatPercent(k.trialConversionRate)) : null}
         footer={data ? (
           <span>

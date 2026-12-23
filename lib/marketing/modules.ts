@@ -127,7 +127,7 @@ export const MARKETING_MODULE_COPY: Partial<Record<string, string>> = {
   lingkungan:
     "Bank sampah transaksional, insiden lingkungan, dan titik bahaya bencana.",
   "asisten-ai":
-    "Laras, asisten teks untuk SDGs, RPJMDes, dan FAQ warga yang membaca data desa lewat alat baca-saja; 1.000 kredit gratis per pengguna.",
+    "Laras, asisten teks untuk SDGs, RPJMDes, dan FAQ warga yang membaca data desa lewat alat baca-saja; 1.000 kredit awal per desa terverifikasi.",
   arsip: "Dokumen desa dalam folder terstruktur; kapasitas mengikuti paket desa.",
   ukm:
     "Katalog UMKM desa. Warga pemilik bisa mengunggah produk dari aplikasi seluler; persetujuan admin bisa dimatikan.",

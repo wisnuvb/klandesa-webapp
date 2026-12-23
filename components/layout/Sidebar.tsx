@@ -126,6 +126,7 @@ const PLATFORM_SIDEBAR_MENU: MenuItem[] = [
   { id: "admin", label: "Dasbor Owner", icon: Home, path: "/admin" },
   { id: "admin/akun", label: "Pusat Akun", icon: UserSearch, path: "/admin/akun" },
   { id: "admin/desa", label: "Kelola Desa", icon: Users, path: "/admin/desa" },
+  { id: "admin/verifikasi", label: "Verifikasi Desa", icon: ShieldCheck, path: "/admin/verifikasi" },
   { id: "admin/pendapatan", label: "Pendapatan", icon: TrendingUp, path: "/admin/pendapatan" },
   { id: "admin/mitra", label: "Kelola Mitra", icon: HeartHandshake, path: "/admin/mitra" },
   { id: "admin/kontak", label: "Kontak Masuk", icon: Inbox, path: "/admin/kontak" },

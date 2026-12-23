@@ -1,3 +1,4 @@
+import { isVillageVerified } from "@/lib/village-verification/status";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/auth";
 import { isVillageSubscriptionWritable } from "@/lib/subscription";
@@ -106,7 +107,7 @@ async function createAccount(
 
 const VILLAGE_SELECT = {
   id: true, code: true, name: true, logoUrl: true, settings: true, isActive: true,
-  subscriptionStatus: true, subscriptionExpiry: true,
+  subscriptionStatus: true, subscriptionExpiry: true, verificationStatus: true,
 } as const;
 
 export async function registerWithIdentity(req: Request, body: Record<string, unknown>) {
@@ -125,7 +126,7 @@ export async function registerWithIdentity(req: Request, body: Record<string, un
   if (!p.ok) return mobileError("INVALID_REQUEST", p.message, 400, { field: "password" });
 
   const village = await prisma.village.findUnique({ where: { id: villageId }, select: VILLAGE_SELECT });
-  const resident = village?.isActive
+  const resident = village?.isActive && isVillageVerified(village)
     ? await prisma.resident.findUnique({
         where: { villageId_nik: { villageId, nik } },
         include: { citizenAccount: { select: { id: true } } },
@@ -170,7 +171,9 @@ export async function registerWithCode(req: Request, body: Record<string, unknow
     return mobileError("INVALID_REQUEST", GENERIC_MISMATCH, 422);
   }
   const village = await prisma.village.findUnique({ where: { id: row.villageId }, select: VILLAGE_SELECT });
-  if (!village?.isActive) return mobileError("VILLAGE_INACTIVE", "Layanan digital desa sedang tidak aktif. Silakan hubungi kantor desa.", 403);
+  if (!village?.isActive || !isVillageVerified(village)) {
+    return mobileError("VILLAGE_INACTIVE", "Layanan digital desa sedang tidak aktif. Silakan hubungi kantor desa.", 403);
+  }
 
   // Klaim satu pemakaian secara atomik sebelum membuat akun.
   const claimed = await prisma.$executeRaw`UPDATE activation_codes SET usedCount = usedCount + 1 WHERE id = ${row.id} AND usedCount < maxUses`;

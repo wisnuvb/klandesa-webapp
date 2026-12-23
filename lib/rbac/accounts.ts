@@ -1,3 +1,4 @@
+import { isFreePlan } from "@/lib/billing/free-plan";
 import { randomBytes } from "node:crypto";
 import { Prisma, type PrismaClient } from "@prisma/client";
 import { hashPassword } from "@/lib/auth";
@@ -138,6 +139,10 @@ export async function createOfficialAccount(
 
   if (await isEmailTakenAnywhere(db, email)) return fail(409, "Email ini sudah dipakai akun lain.");
 
+  // Paket gratis: kredit AI diberikan sekali per desa (saat verifikasi), akun tambahan tidak menambah kredit.
+  const village = await db.village.findUnique({ where: { id: input.villageId }, select: { subscriptionPlan: true } });
+  const extraCredits = isFreePlan(village?.subscriptionPlan) ? { aiCredits: 0 } : {};
+
   const password = await unusablePasswordHash();
   const overrides = role === "admin" ? undefined : parsePermissionOverrides(input.overrides);
   const hasOverrides = overrides && (overrides.grant || overrides.deny);
@@ -154,6 +159,7 @@ export async function createOfficialAccount(
           phone: official.phone,
           role,
           isActive: true,
+          ...extraCredits,
           permissionOverrides: hasOverrides ? (overrides as unknown as Prisma.InputJsonValue) : undefined,
         },
         select: { id: true },

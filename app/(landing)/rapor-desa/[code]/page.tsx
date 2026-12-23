@@ -1,3 +1,4 @@
+import { isVillageVerified } from "@/lib/village-verification/status";
 import type { Metadata } from "next";
 import { Gauge } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -29,11 +30,11 @@ export default async function RaporDesaPage({ params }: { params: Promise<{ code
   const village = /^[A-Za-z0-9_-]{1,20}$/.test(code)
     ? await prisma.village.findUnique({
         where: { code },
-        select: { id: true, name: true, district: true, regency: true, settings: true, isActive: true, subscriptionStatus: true, subscriptionExpiry: true },
+        select: { id: true, name: true, district: true, regency: true, settings: true, isActive: true, verificationStatus: true, subscriptionStatus: true, subscriptionExpiry: true },
       })
     : null;
   // Opt-in: desa harus menyalakan sendiri. Semua kegagalan memakai satu pesan agar tidak membuka daftar desa.
-  const open = !!village && village.isActive && isVillageSubscriptionActive(village, "GET") && readVillageInfoSettings(village.settings).scorecardPublic;
+  const open = !!village && village.isActive && isVillageVerified(village) && isVillageSubscriptionActive(village, "GET") && readVillageInfoSettings(village.settings).scorecardPublic;
   if (!open || !village) {
     return (
       <main className="mx-auto flex min-h-[50vh] max-w-xl flex-col gap-3 px-4 py-16">

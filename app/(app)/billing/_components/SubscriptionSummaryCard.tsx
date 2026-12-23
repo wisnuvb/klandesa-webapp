@@ -6,9 +6,11 @@ import {
   SUBSCRIPTION_EXPIRING_SOON_DAYS,
   SUBSCRIPTION_EXPIRING_URGENT_DAYS,
 } from "@/lib/subscription";
+import { FREE_ARSIP_GB, isFreePlan } from "@/lib/billing/free-plan";
+import { staffLimitForPlan } from "@/lib/attendance/capacity";
 
 const PHASE_LABELS: Record<string, string> = {
-  trial: "Trial Paket Lengkap",
+  trial: "Uji Coba",
   grace: "Grace (Baca Saja)",
   active: "Aktif",
   inactive: "Tidak Aktif",
@@ -31,6 +33,7 @@ export function SubscriptionSummaryCard(props: SubscriptionSummaryCardProps) {
       (phase === "active" &&
         data?.subscription.expiringSoon &&
         daysRemaining <= SUBSCRIPTION_EXPIRING_SOON_DAYS));
+  const free = isFreePlan(data?.subscription.plan);
   const daysUrgent =
     daysRemaining != null && daysRemaining <= SUBSCRIPTION_EXPIRING_URGENT_DAYS;
 
@@ -59,7 +62,7 @@ export function SubscriptionSummaryCard(props: SubscriptionSummaryCardProps) {
               <div className="text-sm text-muted-foreground">Paket Desa</div>
               <div className="flex items-center gap-2 flex-wrap">
                 <div className="font-medium capitalize">
-                  {data.subscription.plan ?? "-"}
+                  {free ? "Paket Gratis" : (data.subscription.plan ?? "-")}
                 </div>
                 <Badge
                   variant={
@@ -91,18 +94,29 @@ export function SubscriptionSummaryCard(props: SubscriptionSummaryCardProps) {
                 Masa Aktif:{" "}
                 {data.subscription.expiry
                   ? format(new Date(data.subscription.expiry), "dd MMMM yyyy")
-                  : "-"}
+                  : free
+                    ? "Tanpa batas"
+                    : "-"}
               </div>
             </div>
             <div>
               <div className="text-sm text-muted-foreground">Bundle</div>
-              <div className="text-sm">
-                Absensi: {data.entitlements?.absensiTier ?? "-"}
-              </div>
-              <div className="text-sm">
-                Arsip: {data.entitlements?.arsipTier ?? "-"} (
-                {data.entitlements?.arsipStorageLimitGb ?? 0} GB)
-              </div>
+              {free ? (
+                <div className="text-sm">
+                  Semua modul kerja, absensi QR {staffLimitForPlan(data.subscription.plan)} perangkat, arsip {FREE_ARSIP_GB} GB.
+                  Kapasitas lebih besar bisa ditambah kapan saja.
+                </div>
+              ) : (
+                <>
+                  <div className="text-sm">
+                    Absensi: {data.entitlements?.absensiTier ?? "-"}
+                  </div>
+                  <div className="text-sm">
+                    Arsip: {data.entitlements?.arsipTier ?? "-"} (
+                    {data.entitlements?.arsipStorageLimitGb ?? 0} GB)
+                  </div>
+                </>
+              )}
             </div>
           </div>
         )}

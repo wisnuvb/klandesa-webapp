@@ -72,7 +72,7 @@ describe("render konsol owner (server)", () => {
     assert.match(html, /Cara menghitung MRR/);
     assert.match(html, /PERKIRAAN/);
     assert.match(html, /Rp 291\.667/);
-    assert.match(html, /belum punya tagihan paket lunas[^<]*jadi tidak dihitung/);
+    assert.match(html, /aktif tanpa paket berbayar[^<]*Add-on yang mereka beli tetap dihitung/);
 
     const villages = {
       total: 0, byStatus: { aktif: 0, trial: 0, tenggang: 0, kedaluwarsa: 0, nonaktif: 0 }, expiring: { d7: 0, d14: 0, d30: 0 }, growth: [],

@@ -139,13 +139,13 @@ export function buildReminderContent(opts: {
       title = `Trial Klandesa ${whenText(plan)}`;
       lines = [
         `Masa trial desa ${villageName} ${whenText(plan)} (${date}).`,
-        `Untuk melanjutkan, aktifkan Paket Lengkap: ${formatIdr(lg.setupFee)} di awal, sudah termasuk 12 bulan pertama dan semua fitur.`,
+        "Setelah itu desa otomatis beralih ke Paket Gratis. Data tetap ada dan semua modul kerja tetap bisa dipakai.",
       ];
     } else {
       title = "Trial Klandesa sudah berakhir";
       lines = [
-        `Masa trial desa ${villageName} sudah berakhir. Akun saat ini dalam mode baca saja untuk sementara.`,
-        `Aktifkan Paket Lengkap (${formatIdr(lg.setupFee)}, termasuk 12 bulan pertama) agar desa bisa kembali memakai semua fitur.`,
+        `Masa trial desa ${villageName} sudah berakhir.`,
+        "Desa kini memakai Paket Gratis. Data tetap ada dan semua modul kerja tetap bisa dipakai.",
       ];
     }
   } else if (plan.audience === "paid") {
@@ -157,7 +157,10 @@ export function buildReminderContent(opts: {
       lines = [`Langganan desa ${villageName} ${whenText(plan)} (${date}).`, renew];
     } else {
       title = "Langganan Klandesa sudah berakhir";
-      lines = [`Langganan desa ${villageName} berakhir pada ${date}. Akses fitur dinonaktifkan sampai langganan diperpanjang.`, renew];
+      lines = [
+        `Langganan desa ${villageName} berakhir pada ${date}. Desa beralih ke Paket Gratis: data tidak hilang, absensi 5 perangkat, arsip 1 GB.`,
+        renew,
+      ];
     }
   } else {
     const gb = opts.arsipGb ?? 0;

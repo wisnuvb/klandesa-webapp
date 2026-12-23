@@ -28,7 +28,9 @@ describe("email transaksional (murni)", () => {
       assert.match(m.text, /WIB/);
     }
     assert.match(passwordChangedEmail({ name: "B", at: new Date(), loginUrl: "https://x" }).text, /bukan Anda/);
-    assert.match(welcomeEmail({ name: "B", villageName: "V", trialDays: 14, loginUrl: "https://x", onboardingUrl: "https://y" }).text, /14 hari/);
+    const welcome = welcomeEmail({ name: "B", villageName: "V", confirmUrl: "https://x/konfirmasi" });
+    assert.ok(welcome.text.includes("https://x/konfirmasi"));
+    assert.match(welcome.text, /Verifikasi Desa/);
     assert.match(renderEmail({ subject: "s", title: "t", paragraphs: ["p"] }).text, /Tim Klandesa/);
   });
 

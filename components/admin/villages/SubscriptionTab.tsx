@@ -47,7 +47,7 @@ export function SubscriptionTab({ d, onChanged }: { d: VillageDetail; onChanged:
   const [amount, setAmount] = useState("1");
   const [unit, setUnit] = useState<ExtendUnit>("months");
   // Form ubah
-  const [plan, setPlan] = useState<string>(VILLAGE_PLANS.includes(sub.plan as never) ? sub.plan : "lengkap");
+  const [plan, setPlan] = useState<string>(VILLAGE_PLANS.includes(sub.plan as never) ? sub.plan : "gratis");
   const [status, setStatus] = useState<string>(sub.status);
   const [expiry, setExpiry] = useState(toDateInput(sub.expiry));
 
@@ -65,7 +65,7 @@ export function SubscriptionTab({ d, onChanged }: { d: VillageDetail; onChanged:
 
   function openDialog(which: Exclude<Dialog, null>) {
     if (which === "set") {
-      setPlan(VILLAGE_PLANS.includes(sub.plan as never) ? sub.plan : "lengkap");
+      setPlan(VILLAGE_PLANS.includes(sub.plan as never) ? sub.plan : "gratis");
       setStatus(sub.status);
       setExpiry(toDateInput(sub.expiry));
     }

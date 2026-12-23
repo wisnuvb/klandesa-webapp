@@ -112,9 +112,11 @@ describe("kunci API (MySQL nyata)", { skip: enabled ? false : "KEP_TEST_DATABASE
   });
 
   it("langganan desa tidak aktif → 403", async () => {
-    await prisma.village.update({ where: { id: vA }, data: { subscriptionExpiry: new Date(Date.now() - 86_400_000) } });
+    // Masa berlaku habis tidak lagi mengunci (turun ke paket gratis); yang menutup akses adalah pembatalan.
+    const before = await prisma.village.findUniqueOrThrow({ where: { id: vA }, select: { subscriptionStatus: true } });
+    await prisma.village.update({ where: { id: vA }, data: { subscriptionStatus: "cancelled" } });
     const res = await me.GET(req(secretA));
-    await prisma.village.update({ where: { id: vA }, data: { subscriptionExpiry: new Date(Date.now() + 30 * 86_400_000) } });
+    await prisma.village.update({ where: { id: vA }, data: { subscriptionStatus: before.subscriptionStatus } });
     assert.ok([402, 403].includes(res.status), `status ${res.status}`);
     assert.equal((await res.json()).error.code, "subscription_inactive");
   });

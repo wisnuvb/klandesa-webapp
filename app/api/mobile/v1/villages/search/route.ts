@@ -5,7 +5,7 @@ import { readCitizenSignupMode } from "@/lib/mobile/citizen";
 import { checkMobileRateLimit, clientIp } from "@/lib/mobile/rate-limit";
 import { isVillageSubscriptionReadable } from "@/lib/subscription";
 
-/** Publik: cari desa untuk pendaftaran. Hanya desa aktif dan berlangganan; tidak membuka data sensitif. */
+/** Publik: cari desa untuk pendaftaran. Hanya desa terverifikasi dan aktif; tidak membuka data sensitif. */
 export async function GET(req: NextRequest) {
   const rl = checkMobileRateLimit(`vsearch:${clientIp(req)}`, { max: 40, windowMs: 60_000 });
   if (!rl.ok) return mobileError("RATE_LIMITED", "Terlalu banyak pencarian. Coba lagi sebentar.", 429, { retryAfterSec: rl.retryAfterSec });
@@ -16,6 +16,8 @@ export async function GET(req: NextRequest) {
   const rows = await prisma.village.findMany({
     where: {
       isActive: true,
+      // Hanya desa terverifikasi: akun resmi palsu tidak boleh muncul di aplikasi warga.
+      verificationStatus: "VERIFIED",
       OR: [{ name: { contains: q } }, { district: { contains: q } }],
     },
     select: {

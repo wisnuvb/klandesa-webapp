@@ -349,7 +349,7 @@ describe("Desa 360 & Inspektur (MySQL nyata)", { skip: enabled ? false : "KEP_TE
     it("set: paket/status/expiry eksplisit, kuota tidak turun, tercatat; nilai tak sah ditolak tanpa efek", async () => {
       const exp = new Date(Date.now() + 90 * DAY).toISOString();
       for (const bad of [
-        { plan: "gratis", status: "active", expiry: exp },
+        { plan: "platinum", status: "active", expiry: exp },
         { plan: "lengkap", status: "aktif", expiry: exp },
         { plan: "lengkap", status: "active", expiry: new Date(Date.now() - DAY).toISOString() },
         { plan: "lengkap", status: "trial", expiry: null },
